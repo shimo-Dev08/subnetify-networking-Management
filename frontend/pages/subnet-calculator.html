@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subnet Calculator | Subnetify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        /* Subnet Calculator Specific Styles */
+        .subnet-result-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+        
+        .subnet-result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .result-item {
+            background: var(--bg-tertiary);
+            padding: 0.75rem;
+            border-radius: 10px;
+            border-left: 3px solid var(--accent-primary);
+        }
+        
+        .result-item strong {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+        
+        .result-item span {
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        
+        .binary-view {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+        }
+        
+        .binary-view h4 {
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-primary);
+        }
+        
+        .binary-ip, .binary-mask {
+            font-family: monospace;
+            font-size: 0.8rem;
+            padding: 0.25rem;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            margin-bottom: 0.25rem;
+            word-break: break-all;
+        }
+        
+        .vlsm-input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            align-items: center;
+        }
+        
+        .btn-danger {
+            background: var(--accent-danger);
+            color: white;
+            padding: 0.5rem;
+        }
+        
+        .btn-danger:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+        }
+        
+        .preset-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+        
+        .toast {
+            background: var(--card-bg);
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            animation: slideInRight 0.3s ease-out;
+            min-width: 250px;
+        }
+        
+        .toast.success { border-left-color: #00c853; }
+        .toast.error { border-left-color: #f44336; }
+        .toast.warning { border-left-color: #ff9800; }
+        
+        .toast-content {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-in {
+            animation: fadeInUp 0.5s ease-out;
+        }
+        
+        .result-table {
+            width: 100%;
+            margin-top: 1rem;
+        }
+        
+        .result-table th,
+        .result-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .result-table th {
+            background: var(--bg-tertiary);
+            font-weight: 600;
+        }
+        
+        /* Mobile Bottom Navigation */
+        .mobile-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            display: none;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0.6rem 1rem;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s;
+            padding: 0.4rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+        }
+        
+        .mobile-nav-item i {
+            font-size: 1.2rem;
+        }
+        
+        .mobile-nav-item.active {
+            color: var(--accent-primary);
+            background: rgba(0, 212, 255, 0.15);
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-bottom-nav {
+                display: flex;
+            }
+            .main-content {
+                padding-bottom: 70px;
+            }
+            .vlsm-input-group {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="logo">Subnetify</a>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item"><a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                    <li class="nav-item"><a href="/subnet-calculator" class="nav-link active"><i class="fas fa-network-wired"></i><span>Subnet Calculator</span></a></li>
+                    <li class="nav-item"><a href="/converter" class="nav-link"><i class="fas fa-exchange-alt"></i><span>Number Converter</span></a></li>
+                    <li class="nav-item"><a href="/calculator" class="nav-link"><i class="fas fa-calculator"></i><span>Programmer Calc</span></a></li>
+                    <li class="nav-item"><a href="/tools" class="nav-link"><i class="fas fa-tools"></i><span>Networking Tools</span></a></li>
+                    <li class="nav-item"><a href="/history" class="nav-link"><i class="fas fa-history"></i><span>History</span></a></li>
+                    <li class="nav-item"><a href="/profile" class="nav-link"><i class="fas fa-user"></i><span>Profile</span></a></li>
+                    <li class="nav-item"><a href="/settings" class="nav-link"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header with Dynamic User Menu -->
+            <header class="top-header">
+                <button id="sidebarToggle" class="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+                <div class="theme-switch-wrapper">
+                    <label class="theme-switch">
+                        <input type="checkbox" id="themeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="user-menu">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="user-dropdown">
+                        <div class="user-dropdown-header">
+                            <div class="user-dropdown-name" id="userDropdownName">Loading...</div>
+                            <div class="user-dropdown-email" id="userDropdownEmail">Loading...</div>
+                        </div>
+                        <a href="/profile" class="user-dropdown-item">
+                            <i class="fas fa-user"></i>
+                            <span>My Profile</span>
+                        </a>
+                        <a href="/dashboard" class="user-dropdown-item">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <a href="/settings" class="user-dropdown-item">
+                            <i class="fas fa-cog"></i>
+                            <span>Settings</span>
+                        </a>
+                        <a href="/history" class="user-dropdown-item">
+                            <i class="fas fa-history"></i>
+                            <span>History</span>
+                        </a>
+                        <div class="user-dropdown-divider"></div>
+                        <a href="#" id="logoutBtn" class="user-dropdown-item user-dropdown-logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+            <div class="container">
+                <div class="page-header">
+                    <h1><i class="fas fa-network-wired"></i> Subnet Calculator</h1>
+                    <p>Advanced IPv4 subnet calculator with VLSM and supernetting support</p>
+                </div>
+
+                <div class="grid">
+                    <div class="card">
+                        <h3><i class="fas fa-calculator"></i> IPv4 Subnet Calculator</h3>
+                        <div class="form-group">
+                            <label class="form-label">IP Address</label>
+                            <input type="text" id="ipAddress" class="form-control" placeholder="192.168.1.0" value="192.168.1.0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CIDR Notation</label>
+                            <input type="number" id="cidr" class="form-control" placeholder="24" min="0" max="32" value="24">
+                        </div>
+                        <button class="btn btn-primary" onclick="calculateSubnet()">
+                            <i class="fas fa-calculator"></i> Calculate Subnet
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fas fa-bolt"></i> Quick Presets</h3>
+                        <div class="preset-buttons">
+                            <button class="btn btn-outline" onclick="setPreset('192.168.1.0', 24)">/24 (Class C)</button>
+                            <button class="btn btn-outline" onclick="setPreset('172.16.0.0', 16)">/16 (Class B)</button>
+                            <button class="btn btn-outline" onclick="setPreset('10.0.0.0', 8)">/8 (Class A)</button>
+                            <button class="btn btn-outline" onclick="setPreset('192.168.1.0', 30)">/30 (Point-to-Point)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="subnetResults" class="animate-in"></div>
+
+                <div class="card">
+                    <h3><i class="fas fa-chart-line"></i> VLSM Calculator (Variable Length Subnet Mask)</h3>
+                    <p class="text-muted" style="margin-bottom: 1rem;">Add subnet requirements to calculate VLSM allocation</p>
+                    <div id="vlsmInputs">
+                        <div class="vlsm-input-group">
+                            <input type="text" placeholder="Subnet Name (e.g., HR, IT)" class="form-control">
+                            <input type="number" placeholder="Required Hosts" class="form-control">
+                            <button class="btn btn-danger" onclick="this.parentElement.remove()" style="padding: 0.75rem;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <button class="btn btn-outline" onclick="addVLSMRequirement()">
+                            <i class="fas fa-plus"></i> Add Requirement
+                        </button>
+                        <button class="btn btn-primary" onclick="calculateVLSM()">
+                            <i class="fas fa-chart-line"></i> Calculate VLSM
+                        </button>
+                    </div>
+                    <div id="vlsmResults" style="margin-top: 1rem;"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Mobile Bottom Navigation -->
+    <div class="mobile-bottom-nav">
+        <a href="/dashboard" class="mobile-nav-item">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>Home</span>
+        </a>
+        <a href="/subnet-calculator" class="mobile-nav-item active">
+            <i class="fas fa-network-wired"></i>
+            <span>Subnet</span>
+        </a>
+        <a href="/converter" class="mobile-nav-item">
+            <i class="fas fa-exchange-alt"></i>
+            <span>Convert</span>
+        </a>
+        <a href="/calculator" class="mobile-nav-item">
+            <i class="fas fa-calculator"></i>
+            <span>Calc</span>
+        </a>
+        <a href="/tools" class="mobile-nav-item">
+            <i class="fas fa-tools"></i>
+            <span>Tools</span>
+        </a>
+        <a href="/profile" class="mobile-nav-item">
+            <i class="fas fa-user"></i>
+            <span>Profile</span>
+        </a>
+    </div>
+
+    <script>
+        // Toast notification function
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) {
+                const newContainer = document.createElement('div');
+                newContainer.id = 'toastContainer';
+                newContainer.className = 'toast-container';
+                document.body.appendChild(newContainer);
+                return showToast(message, type);
+            }
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            let icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+            toast.innerHTML = `<div class="toast-content"><i class="fas ${icon}"></i><span>${message}</span></div>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Subnet calculation function
+        async function calculateSubnet() {
+            const ipAddress = document.getElementById('ipAddress').value;
+            const cidr = document.getElementById('cidr').value;
+            
+            if (!ipAddress || !cidr) {
+                showToast('Please enter IP address and CIDR', 'warning');
+                return;
+            }
+            
+            const resultsDiv = document.getElementById('subnetResults');
+            resultsDiv.innerHTML = '<div style="text-align: center; padding: 2rem;"><div class="spinner"></div><p>Calculating...</p></div>';
+            
+            try {
+                const response = await fetch('/api/subnet/calculate', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('subnetify-token')}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ ipAddress, cidr: parseInt(cidr) })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displaySubnetResults(data.result);
+                    showToast('Subnet calculation completed', 'success');
+                } else {
+                    showToast(data.message || 'Calculation failed', 'error');
+                    resultsDiv.innerHTML = `<div class="card error-state">Error: ${data.message || 'Calculation failed'}</div>`;
+                }
+            } catch (error) {
+                console.error('Calculation error:', error);
+                showToast('Network error. Please try again.', 'error');
+                resultsDiv.innerHTML = '<div class="card error-state">Network error. Please try again.</div>';
+            }
+        }
+        
+        function displaySubnetResults(result) {
+            const resultsDiv = document.getElementById('subnetResults');
+            resultsDiv.innerHTML = `
+                <div class="subnet-result-card">
+                    <h3><i class="fas fa-chart-network"></i> Subnet Information</h3>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <strong>Network Address</strong>
+                            <span class="copyable" onclick="copyToClipboard('${result.network_address}')">${result.network_address}</span>
+                        </div>
+                        <div class="result-item">
+                            <strong>Broadcast Address</strong>
+                            <span class="copyable" onclick="copyToClipboard('${result.broadcast_address}')">${result.broadcast_address}</span>
+                        </div>
+                        <div class="result-item">
+                            <strong>Subnet Mask</strong>
+                            <span class="copyable" onclick="copyToClipboard('${result.subnet_mask}')">${result.subnet_mask}</span>
+                        </div>
+                        <div class="result-item">
+                            <strong>Wildcard Mask</strong>
+                            <span class="copyable" onclick="copyToClipboard('${result.wildcard_mask}')">${result.wildcard_mask}</span>
+                        </div>
+                        <div class="result-item">
+                            <strong>First Host</strong>
+                            <span class="copyable" onclick="copyToClipboard('${result.first_host}')">${result.first_host}</span>
+                        </div>
+                        <div class="result-item">
+                            <strong>Last Host</strong>
+                            <span class="copyable" onclick="copyToClipboard('${result.last_host}')">${result.last_host}</span>
+                        </div>
+                        <div class="result-item">
+                            <strong>Total Hosts</strong>
+                            <span>${result.total_hosts.toLocaleString()}</span>
+                        </div>
+                        <div class="result-item">
+                            <strong>Usable Hosts</strong>
+                            <span>${result.usable_hosts.toLocaleString()}</span>
+                        </div>
+                        <div class="result-item">
+                            <strong>IP Class</strong>
+                            <span>${result.ip_class}</span>
+                        </div>
+                        <div class="result-item">
+                            <strong>Private IP</strong>
+                            <span>${result.is_private ? 'Yes' : 'No'}</span>
+                        </div>
+                    </div>
+                    <div class="binary-view">
+                        <h4><i class="fas fa-code"></i> Binary Representation</h4>
+                        <div class="binary-ip"><strong>IP:</strong> ${result.binary_ip}</div>
+                        <div class="binary-mask"><strong>Mask:</strong> ${result.binary_mask}</div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Copied to clipboard!', 'success');
+            }).catch(() => {
+                showToast('Failed to copy', 'error');
+            });
+        }
+        
+        function setPreset(ip, cidr) {
+            document.getElementById('ipAddress').value = ip;
+            document.getElementById('cidr').value = cidr;
+            calculateSubnet();
+        }
+        
+        function addVLSMRequirement() {
+            const container = document.getElementById('vlsmInputs');
+            const div = document.createElement('div');
+            div.className = 'vlsm-input-group';
+            div.innerHTML = `
+                <input type="text" placeholder="Subnet Name (e.g., HR, IT)" class="form-control">
+                <input type="number" placeholder="Required Hosts" class="form-control">
+                <button class="btn btn-danger" onclick="this.parentElement.remove()" style="padding: 0.75rem;">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+            container.appendChild(div);
+        }
+        
+        async function calculateVLSM() {
+            const networkAddress = document.getElementById('ipAddress').value;
+            const requirements = [];
+            document.querySelectorAll('.vlsm-input-group').forEach(group => {
+                const inputs = group.querySelectorAll('input');
+                if (inputs[0] && inputs[1] && inputs[0].value && inputs[1].value) {
+                    requirements.push({
+                        name: inputs[0].value,
+                        hosts: parseInt(inputs[1].value)
+                    });
+                }
+            });
+            
+            if (requirements.length === 0) {
+                showToast('Please add at least one requirement', 'warning');
+                return;
+            }
+            
+            const resultsDiv = document.getElementById('vlsmResults');
+            resultsDiv.innerHTML = '<div style="text-align: center; padding: 1rem;"><div class="spinner"></div><p>Calculating VLSM...</p></div>';
+            
+            try {
+                const response = await fetch('/api/subnet/vlsm', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('subnetify-token')}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ networkAddress, requirements })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    displayVLSMResults(data.result);
+                    showToast('VLSM calculation completed', 'success');
+                } else {
+                    showToast(data.message || 'VLSM calculation failed', 'error');
+                    resultsDiv.innerHTML = `<div class="error-state">Error: ${data.message || 'Calculation failed'}</div>`;
+                }
+            } catch (error) {
+                console.error('VLSM calculation error:', error);
+                showToast('Network error. Please try again.', 'error');
+                resultsDiv.innerHTML = '<div class="error-state">Network error. Please try again.</div>';
+            }
+        }
+        
+        function displayVLSMResults(subnets) {
+            const resultsDiv = document.getElementById('vlsmResults');
+            resultsDiv.innerHTML = `
+                <div class="table-responsive">
+                    <table class="result-table">
+                        <thead>
+                            <tr><th>Subnet Name</th><th>Network Address</th><th>CIDR</th><th>Subnet Mask</th><th>Usable Hosts</th></tr>
+                        </thead>
+                        <tbody>
+                            ${subnets.map(subnet => `
+                                <tr>
+                                    <td><strong>${subnet.name}</strong></td>
+                                    <td>${subnet.network_address}</td>
+                                    <td>/${subnet.cidr}</td>
+                                    <td>${subnet.subnet_mask}</td>
+                                    <td>${subnet.usable_hosts}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+        
+        // Load user data for header
+        async function loadUserData() {
+            const token = localStorage.getItem('subnetify-token');
+            if (!token) {
+                window.location.href = '/login';
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/auth/verify', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                if (data.success && data.user) {
+                    localStorage.setItem('subnetify-user', JSON.stringify(data.user));
+                    
+                    const userDropdownName = document.getElementById('userDropdownName');
+                    const userDropdownEmail = document.getElementById('userDropdownEmail');
+                    const userAvatar = document.getElementById('userAvatar');
+                    
+                    if (userDropdownName) userDropdownName.textContent = data.user.full_name || data.user.username;
+                    if (userDropdownEmail) userDropdownEmail.textContent = data.user.email;
+                    
+                    if (userAvatar) {
+                        if (data.user.avatar_url) {
+                            userAvatar.style.backgroundImage = `url(${data.user.avatar_url})`;
+                            userAvatar.style.backgroundSize = 'cover';
+                            userAvatar.style.backgroundPosition = 'center';
+                            userAvatar.textContent = '';
+                        } else {
+                            userAvatar.textContent = (data.user.username?.[0] || 'U').toUpperCase();
+                        }
+                    }
+                } else {
+                    localStorage.removeItem('subnetify-token');
+                    window.location.href = '/login';
+                }
+            } catch (error) {
+                console.error('Failed to load user data:', error);
+                // Try localStorage fallback
+                const userStr = localStorage.getItem('subnetify-user');
+                if (userStr) {
+                    try {
+                        const user = JSON.parse(userStr);
+                        const userDropdownName = document.getElementById('userDropdownName');
+                        const userDropdownEmail = document.getElementById('userDropdownEmail');
+                        if (userDropdownName) userDropdownName.textContent = user.full_name || user.username;
+                        if (userDropdownEmail) userDropdownEmail.textContent = user.email;
+                    } catch(e) {}
+                }
+            }
+        }
+        
+        // Theme initialization
+        function initTheme() {
+            const savedTheme = localStorage.getItem('subnetify-theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                themeToggle.checked = savedTheme === 'dark';
+                themeToggle.addEventListener('change', () => {
+                    const newTheme = themeToggle.checked ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('subnetify-theme', newTheme);
+                });
+            }
+        }
+        
+        // Sidebar toggle
+        function initSidebar() {
+            const toggle = document.getElementById('sidebarToggle');
+            const sidebar = document.querySelector('.sidebar');
+            if (toggle && sidebar) {
+                toggle.addEventListener('click', () => sidebar.classList.toggle('active'));
+            }
+        }
+        
+        // Logout
+        function initLogout() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    const token = localStorage.getItem('subnetify-token');
+                    if (token) {
+                        await fetch('/api/auth/logout', { 
+                            method: 'POST', 
+                            headers: { 'Authorization': `Bearer ${token}` } 
+                        }).catch(console.error);
+                    }
+                    localStorage.clear();
+                    showToast('Logged out successfully', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 1000);
+                });
+            }
+        }
+        
+        // Initialize
+        initTheme();
+        initSidebar();
+        initLogout();
+        loadUserData();
+    </script>
+</body>
+</html>

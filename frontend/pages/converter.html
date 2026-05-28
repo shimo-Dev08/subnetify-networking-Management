@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Converter | Subnetify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .quick-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .history-item:hover {
+            background: var(--bg-tertiary);
+        }
+        .history-value {
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+        .result-value {
+            font-size: 1.2rem;
+            word-break: break-all;
+        }
+        .binary-detail {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+        .copy-btn {
+            margin-left: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            background: var(--bg-tertiary);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .copy-btn:hover {
+            background: var(--accent-primary);
+            color: white;
+        }
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+        .icon-btn:hover {
+            color: var(--accent-primary);
+        }
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+        .toast {
+            background: var(--card-bg);
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            animation: slideInRight 0.3s ease-out;
+            min-width: 250px;
+        }
+        .toast.success { border-left-color: #00c853; }
+        .toast.error { border-left-color: #f44336; }
+        .toast.warning { border-left-color: #ff9800; }
+        .toast-content { display: flex; align-items: center; gap: 0.75rem; }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .btn-sm {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.85rem;
+        }
+        @media (max-width: 768px) {
+            .history-item {
+                flex-direction: column;
+                gap: 0.5rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Complete Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="logo">Subnetify</a>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item"><a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                    <li class="nav-item"><a href="/subnet-calculator" class="nav-link"><i class="fas fa-network-wired"></i><span>Subnet Calculator</span></a></li>
+                    <li class="nav-item"><a href="/converter" class="nav-link active"><i class="fas fa-exchange-alt"></i><span>Number Converter</span></a></li>
+                    <li class="nav-item"><a href="/calculator" class="nav-link"><i class="fas fa-calculator"></i><span>Programmer Calc</span></a></li>
+                    <li class="nav-item"><a href="/tools" class="nav-link"><i class="fas fa-tools"></i><span>Networking Tools</span></a></li>
+                    <li class="nav-item"><a href="/history" class="nav-link"><i class="fas fa-history"></i><span>History</span></a></li>
+                    <li class="nav-item"><a href="/profile" class="nav-link"><i class="fas fa-user"></i><span>Profile</span></a></li>
+                    <li class="nav-item"><a href="/settings" class="nav-link"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Complete Header -->
+            <header class="top-header">
+                <button id="sidebarToggle" class="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+               <div class="theme-switch-wrapper">
+                    <label class="theme-switch">
+                        <input type="checkbox" id="themeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            
+                    <div class="user-menu">
+                        <div class="user-avatar" id="userAvatar"></div>
+                        <div class="user-dropdown">
+                            <div class="user-dropdown-header">
+                                <div class="user-dropdown-name" id="userDropdownName">User Name</div>
+                                <div class="user-dropdown-email" id="userDropdownEmail">user@example.com</div>
+                            </div>
+                            <a href="/profile" class="user-dropdown-item">
+                                <i class="fas fa-user"></i>
+                                <span>My Profile</span>
+                            </a>
+                            <a href="/dashboard" class="user-dropdown-item">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span>Dashboard</span>
+                            </a>
+                            <a href="/settings" class="user-dropdown-item">
+                                <i class="fas fa-cog"></i>
+                                <span>Settings</span>
+                            </a>
+                            <a href="/history" class="user-dropdown-item">
+                                <i class="fas fa-history"></i>
+                                <span>History</span>
+                            </a>
+                            <div class="user-dropdown-divider"></div>
+                            <a href="#" id="logoutBtn" class="user-dropdown-item user-dropdown-logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Logout</span>
+                            </a>
+                        </div>
+                    </div>
+                
+            </header>
+
+            <div class="container">
+                <div class="page-header">
+                    <h1><i class="fas fa-exchange-alt"></i> Number System Converter</h1>
+                    <p>Convert between binary, decimal, hexadecimal, and octal in real-time</p>
+                </div>
+                
+                <div class="grid">
+                    <div class="card">
+                        <h3>Converter</h3>
+                        <div class="form-group">
+                            <label class="form-label">Input Value</label>
+                            <input type="text" id="inputValue" class="form-control" placeholder="Enter value" oninput="convertNumber()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">From Base</label>
+                            <select id="inputBase" class="form-control" onchange="convertNumber()">
+                                <option value="binary">Binary (Base 2)</option>
+                                <option value="decimal" selected>Decimal (Base 10)</option>
+                                <option value="hexadecimal">Hexadecimal (Base 16)</option>
+                                <option value="octal">Octal (Base 8)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">To Base</label>
+                            <select id="outputBase" class="form-control" onchange="convertNumber()">
+                                <option value="binary">Binary (Base 2)</option>
+                                <option value="decimal">Decimal (Base 10)</option>
+                                <option value="hexadecimal" selected>Hexadecimal (Base 16)</option>
+                                <option value="octal">Octal (Base 8)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Result</h3>
+                        <div id="conversionResult" class="result-display">
+                            <span class="placeholder">Enter a value to convert</span>
+                        </div>
+                        
+                        <div class="quick-conversions">
+                            <h4>Common Conversions</h4>
+                            <div class="quick-buttons">
+                                <button class="btn btn-outline btn-sm" onclick="quickConvert(255, 'decimal', 'binary')">255 → Binary</button>
+                                <button class="btn btn-outline btn-sm" onclick="quickConvert('FF', 'hexadecimal', 'decimal')">FF → Decimal</button>
+                                <button class="btn btn-outline btn-sm" onclick="quickConvert('11111111', 'binary', 'hexadecimal')">11111111 → Hex</button>
+                                <button class="btn btn-outline btn-sm" onclick="quickConvert('377', 'octal', 'decimal')">377 (octal) → Decimal</button>
+                                <button class="btn btn-outline btn-sm" onclick="quickConvert('1024', 'decimal', 'hexadecimal')">1024 → Hex</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>ASCII Text Converter</h3>
+                    <div class="grid">
+                        <div class="form-group">
+                            <label class="form-label">Text</label>
+                            <textarea id="textInput" class="form-control" rows="3" placeholder="Enter text to convert to ASCII codes" oninput="convertTextToASCII()"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">ASCII Codes</label>
+                            <textarea id="asciiOutput" class="form-control" rows="3" readonly placeholder="ASCII codes will appear here"></textarea>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <button class="btn btn-outline" onclick="copyToClipboard(document.getElementById('asciiOutput').value)">
+                            <i class="fas fa-copy"></i> Copy ASCII Codes
+                        </button>
+                        <button class="btn btn-outline" onclick="convertASCIIToText()">
+                            <i class="fas fa-exchange-alt"></i> ASCII to Text
+                        </button>
+                        <button class="btn btn-outline" onclick="clearTextFields()">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 style="margin: 0;">Conversion History</h3>
+                        <button class="btn btn-outline btn-sm" onclick="clearHistory()">
+                            <i class="fas fa-trash"></i> Clear History
+                        </button>
+                    </div>
+                    <div id="conversionHistory" class="history-list">
+                        <p class="text-muted" style="text-align: center; padding: 1rem;">No conversions yet</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script>
+        let conversionHistory = [];
+        
+        // Toast notification
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) {
+                const newContainer = document.createElement('div');
+                newContainer.id = 'toastContainer';
+                newContainer.className = 'toast-container';
+                document.body.appendChild(newContainer);
+                return showToast(message, type);
+            }
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            let icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+            toast.innerHTML = `<div class="toast-content"><i class="fas ${icon}"></i><span>${message}</span></div>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        // Copy to clipboard
+        function copyToClipboard(text) {
+            if (!text) {
+                showToast('Nothing to copy', 'warning');
+                return;
+            }
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Copied to clipboard!', 'success');
+            }).catch(() => {
+                showToast('Failed to copy', 'error');
+            });
+        }
+        
+        // Convert number
+        function convertNumber() {
+            const inputValue = document.getElementById('inputValue').value;
+            const inputBase = document.getElementById('inputBase').value;
+            const outputBase = document.getElementById('outputBase').value;
+            
+            if (!inputValue) {
+                document.getElementById('conversionResult').innerHTML = '<span class="placeholder">Enter a value to convert</span>';
+                return;
+            }
+            
+            try {
+                let decimalValue;
+                
+                switch(inputBase) {
+                    case 'binary':
+                        decimalValue = parseInt(inputValue, 2);
+                        break;
+                    case 'decimal':
+                        decimalValue = parseInt(inputValue, 10);
+                        break;
+                    case 'hexadecimal':
+                        decimalValue = parseInt(inputValue, 16);
+                        break;
+                    case 'octal':
+                        decimalValue = parseInt(inputValue, 8);
+                        break;
+                    default:
+                        decimalValue = NaN;
+                }
+                
+                if (isNaN(decimalValue)) {
+                    throw new Error('Invalid input');
+                }
+                
+                let outputValue;
+                switch(outputBase) {
+                    case 'binary':
+                        outputValue = decimalValue.toString(2);
+                        break;
+                    case 'decimal':
+                        outputValue = decimalValue.toString(10);
+                        break;
+                    case 'hexadecimal':
+                        outputValue = decimalValue.toString(16).toUpperCase();
+                        break;
+                    case 'octal':
+                        outputValue = decimalValue.toString(8);
+                        break;
+                    default:
+                        outputValue = decimalValue.toString();
+                }
+                
+                document.getElementById('conversionResult').innerHTML = `
+                    <div class="result-value">
+                        <strong>${inputValue}</strong> (${inputBase}) = 
+                        <strong class="gradient-text">${outputValue}</strong> (${outputBase})
+                        <button class="copy-btn" onclick="copyToClipboard('${outputValue}')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <div class="binary-detail">
+                        <small>Binary: ${decimalValue.toString(2)}</small><br>
+                        <small>Hex: ${decimalValue.toString(16).toUpperCase()}</small><br>
+                        <small>Octal: ${decimalValue.toString(8)}</small>
+                    </div>
+                `;
+                
+                addToHistory(inputValue, inputBase, outputValue, outputBase);
+                
+                // Save to backend if logged in
+                const token = localStorage.getItem('subnetify-token');
+                if (token) {
+                    saveConversionToBackend(inputValue, inputBase, outputValue, outputBase);
+                }
+                
+            } catch (error) {
+                document.getElementById('conversionResult').innerHTML = '<span class="error" style="color: #f44336;">Invalid input for selected base</span>';
+            }
+        }
+        
+        function addToHistory(input, fromBase, output, toBase) {
+            conversionHistory.unshift({
+                input,
+                fromBase,
+                output,
+                toBase,
+                timestamp: new Date()
+            });
+            
+            if (conversionHistory.length > 10) conversionHistory.pop();
+            updateHistoryDisplay();
+        }
+        
+        function updateHistoryDisplay() {
+            const historyDiv = document.getElementById('conversionHistory');
+            if (conversionHistory.length === 0) {
+                historyDiv.innerHTML = '<p class="text-muted" style="text-align: center; padding: 1rem;">No conversions yet</p>';
+                return;
+            }
+            
+            historyDiv.innerHTML = conversionHistory.map((item, index) => `
+                <div class="history-item">
+                    <span class="history-value">${item.input} (${item.fromBase}) → ${item.output} (${item.toBase})</span>
+                    <div>
+                        <small>${new Date(item.timestamp).toLocaleTimeString()}</small>
+                        <button class="icon-btn" onclick="reuseConversion('${item.input}', '${item.fromBase}', '${item.toBase}')">
+                            <i class="fas fa-redo"></i>
+                        </button>
+                        <button class="icon-btn" onclick="removeHistoryItem(${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function removeHistoryItem(index) {
+            conversionHistory.splice(index, 1);
+            updateHistoryDisplay();
+            showToast('Item removed from history', 'success');
+        }
+        
+        function clearHistory() {
+            if (conversionHistory.length === 0) {
+                showToast('No history to clear', 'warning');
+                return;
+            }
+            conversionHistory = [];
+            updateHistoryDisplay();
+            showToast('History cleared', 'success');
+        }
+        
+        function reuseConversion(value, fromBase, toBase) {
+            document.getElementById('inputValue').value = value;
+            document.getElementById('inputBase').value = fromBase;
+            document.getElementById('outputBase').value = toBase;
+            convertNumber();
+            showToast('Conversion reused', 'success');
+        }
+        
+        function quickConvert(value, fromBase, toBase) {
+            document.getElementById('inputValue').value = value;
+            document.getElementById('inputBase').value = fromBase;
+            document.getElementById('outputBase').value = toBase;
+            convertNumber();
+        }
+        
+        function convertTextToASCII() {
+            const text = document.getElementById('textInput').value;
+            if (!text) {
+                document.getElementById('asciiOutput').value = '';
+                return;
+            }
+            const ascii = text.split('').map(char => char.charCodeAt(0)).join(' ');
+            document.getElementById('asciiOutput').value = ascii;
+        }
+        
+        function convertASCIIToText() {
+            const ascii = document.getElementById('asciiOutput').value;
+            if (!ascii) {
+                showToast('Enter ASCII codes first', 'warning');
+                return;
+            }
+            const text = ascii.split(' ').map(code => String.fromCharCode(parseInt(code))).join('');
+            document.getElementById('textInput').value = text;
+        }
+        
+        function clearTextFields() {
+            document.getElementById('textInput').value = '';
+            document.getElementById('asciiOutput').value = '';
+            showToast('Fields cleared', 'info');
+        }
+        
+        async function saveConversionToBackend(input, fromBase, output, toBase) {
+            try {
+                await fetch('/api/converter/save', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('subnetify-token')}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ input, fromBase, output, toBase })
+                });
+            } catch (error) {
+                console.error('Failed to save conversion:', error);
+            }
+        }
+        
+        // Theme initialization
+        function initTheme() {
+            const savedTheme = localStorage.getItem('subnetify-theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                themeToggle.checked = savedTheme === 'dark';
+                themeToggle.addEventListener('change', () => {
+                    const newTheme = themeToggle.checked ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('subnetify-theme', newTheme);
+                });
+            }
+        }
+        
+        // Load user avatar
+        async function loadUser() {
+            const token = localStorage.getItem('subnetify-token');
+            if (!token) {
+                window.location.href = '/login';
+                return;
+            }
+            try {
+                const response = await fetch('/api/auth/verify', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                if (data.success && data.user) {
+                    const avatar = document.getElementById('userAvatar');
+                    if (avatar) {
+                        if (data.user.avatar_url) {
+                            avatar.style.backgroundImage = `url(${data.user.avatar_url})`;
+                            avatar.style.backgroundSize = 'cover';
+                            avatar.style.backgroundPosition = 'center';
+                            avatar.textContent = '';
+                        } else {
+                            avatar.textContent = (data.user.username?.[0] || 'U').toUpperCase();
+                        }
+                    }
+                } else {
+                    localStorage.removeItem('subnetify-token');
+                    window.location.href = '/login';
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }
+        
+        // Sidebar toggle
+        function initSidebar() {
+            const toggle = document.getElementById('sidebarToggle');
+            const sidebar = document.querySelector('.sidebar');
+            if (toggle && sidebar) {
+                toggle.addEventListener('click', () => sidebar.classList.toggle('active'));
+            }
+        }
+        
+        // Logout
+        function initLogout() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    const token = localStorage.getItem('subnetify-token');
+                    if (token) {
+                        await fetch('/api/auth/logout', { 
+                            method: 'POST', 
+                            headers: { 'Authorization': `Bearer ${token}` } 
+                        }).catch(console.error);
+                    }
+                    localStorage.clear();
+                    window.location.href = '/login';
+                });
+            }
+        }
+        
+        // Initialize everything
+        initTheme();
+        initSidebar();
+        initLogout();
+        loadUser();
+    </script>
+    <!-- Mobile Bottom Navigation Bar -->
+<div class="mobile-bottom-nav">
+    <a href="/dashboard" class="mobile-nav-item">
+        <i class="fas fa-tachometer-alt"></i>
+        <span>Home</span>
+    </a>
+    <a href="/subnet-calculator" class="mobile-nav-item">
+        <i class="fas fa-network-wired"></i>
+        <span>Subnet</span>
+    </a>
+    <a href="/converter" class="mobile-nav-item">
+        <i class="fas fa-exchange-alt"></i>
+        <span>Convert</span>
+    </a>
+    <a href="/calculator" class="mobile-nav-item">
+        <i class="fas fa-calculator"></i>
+        <span>Calc</span>
+    </a>
+    <a href="/tools" class="mobile-nav-item">
+        <i class="fas fa-tools"></i>
+        <span>Tools</span>
+    </a>
+    <a href="/profile" class="mobile-nav-item">
+        <i class="fas fa-user"></i>
+        <span>Profile</span>
+    </a>
+</div>
+</body>
+</html>

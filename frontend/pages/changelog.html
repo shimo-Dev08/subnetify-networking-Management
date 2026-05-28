@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Changelog | Subnetify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">[Same sidebar]</aside>
+        
+        <main class="main-content">
+            <header class="top-header">[Same header]</header>
+            
+            <div class="container">
+                <div class="page-header">
+                    <h1><i class="fas fa-history"></i> Changelog</h1>
+                    <p>New features, improvements, and fixes</p>
+                </div>
+                
+                <div class="changelog-container">
+                    <div class="version-card card">
+                        <div class="version-header">
+                            <h3>Version 2.0.0</h3>
+                            <span class="version-date">January 15, 2024</span>
+                            <span class="version-badge major">Major Release</span>
+                        </div>
+                        <div class="version-content">
+                            <h4>✨ New Features</h4>
+                            <ul>
+                                <li>Complete UI redesign with dark/light theme support</li>
+                                <li>IPv6 subnet calculator added</li>
+                                <li>VLSM and supernetting support</li>
+                                <li>Real-time number system converter</li>
+                                <li>Programmer calculator with bitwise operations</li>
+                                <li>Network diagnostic tools (DNS, WHOIS, Port Scanner)</li>
+                                <li>User history and favorites system</li>
+                                <li>Admin dashboard for user management</li>
+                            </ul>
+                            <h4>🔧 Improvements</h4>
+                            <ul>
+                                <li>50% faster calculation performance</li>
+                                <li>Improved mobile responsiveness</li>
+                                <li>Better error handling and validation</li>
+                                <li>Enhanced security with JWT authentication</li>
+                            </ul>
+                            <h4>🐛 Bug Fixes</h4>
+                            <ul>
+                                <li>Fixed CIDR calculation edge cases</li>
+                                <li>Resolved display issues on Safari</li>
+                                <li>Fixed history pagination bug</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="version-card card">
+                        <div class="version-header">
+                            <h3>Version 1.5.0</h3>
+                            <span class="version-date">December 10, 2023</span>
+                            <span class="version-badge feature">Feature Update</span>
+                        </div>
+                        <div class="version-content">
+                            <h4>✨ New Features</h4>
+                            <ul>
+                                <li>Added port scanner tool</li>
+                                <li>MAC address vendor lookup</li>
+                                <li>Bandwidth calculator</li>
+                                <li>Export calculation history to JSON/CSV</li>
+                            </ul>
+                            <h4>🔧 Improvements</h4>
+                            <ul>
+                                <li>Enhanced keyboard shortcuts support</li>
+                                <li>Improved loading states and animations</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="version-card card">
+                        <div class="version-header">
+                            <h3>Version 1.0.0</h3>
+                            <span class="version-date">November 1, 2023</span>
+                            <span class="version-badge initial">Initial Release</span>
+                        </div>
+                        <div class="version-content">
+                            <h4>🎉 Launch Features</h4>
+                            <ul>
+                                <li>Basic IPv4 subnet calculator</li>
+                                <li>User authentication system</li>
+                                <li>Dashboard with statistics</li>
+                                <li>Basic number converter</li>
+                                <li>Standard calculator</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <style>
+        .changelog-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .version-card {
+            margin-bottom: 2rem;
+        }
+        
+        .version-header {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .version-header h3 {
+            margin: 0;
+        }
+        
+        .version-date {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        .version-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .version-badge.major {
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+        }
+        
+        .version-badge.feature {
+            background: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+        }
+        
+        .version-badge.initial {
+            background: rgba(0, 200, 83, 0.2);
+            color: #00c853;
+        }
+        
+        .version-content h4 {
+            margin: 1rem 0 0.5rem;
+            color: var(--accent-primary);
+        }
+        
+        .version-content ul {
+            margin: 0.5rem 0 0 1.5rem;
+        }
+        
+        .version-content li {
+            margin: 0.25rem 0;
+        }
+    </style>
+</body>
+</html>

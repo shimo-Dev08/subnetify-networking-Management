@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings | Subnetify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .settings-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+        }
+        .settings-nav {
+            position: sticky;
+            top: 80px;
+        }
+        .settings-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: none;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        .settings-nav-item:hover {
+            background: var(--bg-tertiary);
+            color: var(--accent-primary);
+        }
+        .settings-nav-item.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+        .settings-section {
+            display: none;
+        }
+        .settings-section.active {
+            display: block;
+            animation: fadeInUp 0.3s ease-out;
+        }
+        .theme-options {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .theme-option {
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .theme-option:hover {
+            transform: translateY(-5px);
+        }
+        .theme-preview {
+            width: 100px;
+            height: 80px;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border: 2px solid var(--border-color);
+            transition: var(--transition);
+        }
+        .theme-option.active .theme-preview {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px var(--accent-primary);
+        }
+        .light-preview { background: #ffffff; border: 1px solid #dee2e6; }
+        .dark-preview { background: #0a0e27; border: 1px solid #2a2f4a; }
+        .auto-preview { background: linear-gradient(135deg, #ffffff 50%, #0a0e27 50%); }
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .setting-info h4 { margin-bottom: 0.25rem; }
+        .setting-info p { font-size: 0.85rem; color: var(--text-muted); }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--bg-tertiary);
+            transition: var(--transition);
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+        input:checked + .slider:before { transform: translateX(26px); }
+        input:checked + .slider { background: var(--accent-primary); }
+        .shortcuts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        .shortcut-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+        }
+        kbd {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+        .api-endpoint {
+            margin: 1rem 0;
+            padding: 0.75rem;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+        }
+        .api-endpoint code {
+            display: block;
+            font-family: monospace;
+            color: var(--accent-primary);
+            margin-bottom: 0.5rem;
+        }
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+        .toast {
+            background: var(--card-bg);
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            animation: slideInRight 0.3s ease-out;
+            min-width: 250px;
+        }
+        .toast.success { border-left-color: #00c853; }
+        .toast.error { border-left-color: #f44336; }
+        .toast-content { display: flex; align-items: center; gap: 0.75rem; }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 768px) {
+            .settings-container { grid-template-columns: 1fr; }
+            .shortcuts-grid { grid-template-columns: 1fr; }
+            .theme-options { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Complete Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="logo">Subnetify</a>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item"><a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                    <li class="nav-item"><a href="/subnet-calculator" class="nav-link"><i class="fas fa-network-wired"></i><span>Subnet Calculator</span></a></li>
+                    <li class="nav-item"><a href="/converter" class="nav-link"><i class="fas fa-exchange-alt"></i><span>Number Converter</span></a></li>
+                    <li class="nav-item"><a href="/calculator" class="nav-link"><i class="fas fa-calculator"></i><span>Programmer Calc</span></a></li>
+                    <li class="nav-item"><a href="/tools" class="nav-link"><i class="fas fa-tools"></i><span>Networking Tools</span></a></li>
+                    <li class="nav-item"><a href="/history" class="nav-link"><i class="fas fa-history"></i><span>History</span></a></li>
+                    <li class="nav-item"><a href="/profile" class="nav-link"><i class="fas fa-user"></i><span>Profile</span></a></li>
+                    <li class="nav-item"><a href="/settings" class="nav-link active"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Complete Header -->
+            <header class="top-header">
+                <button id="sidebarToggle" class="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+                <div class="theme-switch-wrapper">
+                    <label class="theme-switch">
+                        <input type="checkbox" id="themeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                        <div class="user-menu">
+                <div class="user-avatar" id="userAvatar"></div>
+                <div class="user-dropdown">
+                    <div class="user-dropdown-header">
+                        <div class="user-dropdown-name" id="userDropdownName">User Name</div>
+                        <div class="user-dropdown-email" id="userDropdownEmail">user@example.com</div>
+                    </div>
+                    <a href="/profile" class="user-dropdown-item">
+                        <i class="fas fa-user"></i>
+                        <span>My Profile</span>
+                    </a>
+                    <a href="/dashboard" class="user-dropdown-item">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="/settings" class="user-dropdown-item">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                    <a href="/history" class="user-dropdown-item">
+                        <i class="fas fa-history"></i>
+                        <span>History</span>
+                    </a>
+                    <div class="user-dropdown-divider"></div>
+                    <a href="#" id="logoutBtn" class="user-dropdown-item user-dropdown-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+            </header>
+
+            <div class="container">
+                <div class="page-header">
+                    <h1><i class="fas fa-cog"></i> Settings</h1>
+                    <p>Customize your Subnetify experience</p>
+                </div>
+                
+                <div class="settings-container">
+                    <div class="settings-sidebar">
+                        <div class="settings-nav">
+                            <button class="settings-nav-item active" data-section="appearance">
+                                <i class="fas fa-palette"></i> Appearance
+                            </button>
+                            <button class="settings-nav-item" data-section="notifications">
+                                <i class="fas fa-bell"></i> Notifications
+                            </button>
+                            <button class="settings-nav-item" data-section="privacy">
+                                <i class="fas fa-shield-alt"></i> Privacy & Security
+                            </button>
+                            <button class="settings-nav-item" data-section="data">
+                                <i class="fas fa-database"></i> Data Management
+                            </button>
+                            <button class="settings-nav-item" data-section="shortcuts">
+                                <i class="fas fa-keyboard"></i> Keyboard Shortcuts
+                            </button>
+                            <button class="settings-nav-item" data-section="api">
+                                <i class="fas fa-code"></i> API Access
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-content">
+                        <!-- Appearance Settings -->
+                        <div id="appearanceSection" class="settings-section active">
+                            <div class="card">
+                                <h3>Theme Preference</h3>
+                                <div class="theme-options">
+                                    <div class="theme-option" data-theme="light">
+                                        <div class="theme-preview light-preview"></div>
+                                        <span>Light Mode</span>
+                                    </div>
+                                    <div class="theme-option" data-theme="dark">
+                                        <div class="theme-preview dark-preview"></div>
+                                        <span>Dark Mode</span>
+                                    </div>
+                                    <div class="theme-option" data-theme="auto">
+                                        <div class="theme-preview auto-preview"></div>
+                                        <span>Auto (System)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <h3>Display Settings</h3>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>Compact Mode</h4>
+                                        <p>Reduce spacing and padding for more content density</p>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="compactMode">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>Animations</h4>
+                                        <p>Enable smooth transitions and animations</p>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="enableAnimations" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>Font Size</h4>
+                                        <p>Adjust the base font size of the application</p>
+                                    </div>
+                                    <select id="fontSize" class="form-control">
+                                        <option value="small">Small</option>
+                                        <option value="medium" selected>Medium</option>
+                                        <option value="large">Large</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Notification Settings -->
+                        <div id="notificationsSection" class="settings-section">
+                            <div class="card">
+                                <h3>Notification Preferences</h3>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>Email Notifications</h4>
+                                        <p>Receive updates about your account and new features</p>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="emailNotifications" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>Calculation Complete Alerts</h4>
+                                        <p>Show notification when long calculations finish</p>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="calcNotifications" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>Weekly Digest</h4>
+                                        <p>Receive weekly summary of your activity</p>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="weeklyDigest">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Privacy Settings -->
+                        <div id="privacySection" class="settings-section">
+                            <div class="card">
+                                <h3>Privacy Settings</h3>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>Save Calculation History</h4>
+                                        <p>Store your calculations for future reference</p>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="saveHistory" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>Share Anonymous Usage Data</h4>
+                                        <p>Help improve Subnetify by sharing anonymous usage statistics</p>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="checkbox" id="shareData">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <h3>Session Management</h3>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>Active Sessions</h4>
+                                        <p>Manage devices where you're logged in</p>
+                                    </div>
+                                    <button class="btn btn-outline" onclick="viewSessions()">
+                                        <i class="fas fa-desktop"></i> View Sessions
+                                    </button>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>Two-Factor Authentication</h4>
+                                        <p>Add an extra layer of security to your account</p>
+                                    </div>
+                                    <button class="btn btn-outline" onclick="setup2FA()">
+                                        <i class="fas fa-shield-alt"></i> Setup 2FA
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Data Management -->
+                        <div id="dataSection" class="settings-section">
+                            <div class="card">
+                                <h3>Data Management</h3>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>Export All Data</h4>
+                                        <p>Download your complete Subnetify data</p>
+                                    </div>
+                                    <button class="btn btn-primary" onclick="exportAllData()">
+                                        <i class="fas fa-download"></i> Export Data
+                                    </button>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>Clear History</h4>
+                                        <p>Remove all saved calculations and conversions</p>
+                                    </div>
+                                    <button class="btn btn-danger" onclick="clearAllHistory()">
+                                        <i class="fas fa-trash"></i> Clear History
+                                    </button>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>Delete Account</h4>
+                                        <p>Permanently delete your account and all associated data</p>
+                                    </div>
+                                    <button class="btn btn-danger" onclick="deleteAccount()">
+                                        <i class="fas fa-exclamation-triangle"></i> Delete Account
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Keyboard Shortcuts -->
+                        <div id="shortcutsSection" class="settings-section">
+                            <div class="card">
+                                <h3>Keyboard Shortcuts</h3>
+                                <div class="shortcuts-grid">
+                                    <div class="shortcut-item"><kbd>Ctrl</kbd> + <kbd>K</kbd><span>Search</span></div>
+                                    <div class="shortcut-item"><kbd>Ctrl</kbd> + <kbd>D</kbd><span>Toggle Dark/Light Mode</span></div>
+                                    <div class="shortcut-item"><kbd>Ctrl</kbd> + <kbd>S</kbd><span>Save Current Calculation</span></div>
+                                    <div class="shortcut-item"><kbd>Ctrl</kbd> + <kbd>H</kbd><span>Go to History</span></div>
+                                    <div class="shortcut-item"><kbd>Esc</kbd><span>Clear Calculator</span></div>
+                                    <div class="shortcut-item"><kbd>Enter</kbd><span>Calculate/Submit</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- API Access -->
+                        <div id="apiSection" class="settings-section">
+                            <div class="card">
+                                <h3>API Access</h3>
+                                <p>Use Subnetify's API to integrate our tools into your applications</p>
+                                <div class="api-key-section">
+                                    <h4>Your API Keys</h4>
+                                    <div id="apiKeysList"></div>
+                                    <button class="btn btn-primary" onclick="generateAPIKey()"><i class="fas fa-plus"></i> Generate New API Key</button>
+                                </div>
+                                <div class="api-docs">
+                                    <h4>API Documentation</h4>
+                                    <div class="api-endpoint"><code>POST /api/v1/subnet/calculate</code><p>Calculate subnet information</p></div>
+                                    <div class="api-endpoint"><code>POST /api/v1/converter/convert</code><p>Convert between number systems</p></div>
+                                    <div class="api-endpoint"><code>GET /api/v1/tools/dns-lookup</code><p>Perform DNS lookup</p></div>
+                                    <button class="btn btn-outline" onclick="viewAPIDocs()"><i class="fas fa-book"></i> View Full Documentation</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script>
+        // Toast notification
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) { const nc = document.createElement('div'); nc.id = 'toastContainer'; nc.className = 'toast-container'; document.body.appendChild(nc); return showToast(message, type); }
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            let icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+            toast.innerHTML = `<div class="toast-content"><i class="fas ${icon}"></i><span>${message}</span></div>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        // Load settings
+        async function loadSettings() {
+            const token = localStorage.getItem('subnetify-token');
+            if (!token) return;
+            try {
+                const response = await fetch('/api/settings/get', { headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await response.json();
+                if (data.success) {
+                    const s = data.settings;
+                    document.getElementById('compactMode').checked = s.compact_mode || false;
+                    document.getElementById('enableAnimations').checked = s.animations !== false;
+                    document.getElementById('fontSize').value = s.font_size || 'medium';
+                    document.getElementById('emailNotifications').checked = s.email_notifications !== false;
+                    document.getElementById('calcNotifications').checked = s.calc_notifications !== false;
+                    document.getElementById('weeklyDigest').checked = s.weekly_digest || false;
+                    document.getElementById('saveHistory').checked = s.save_history !== false;
+                    document.getElementById('shareData').checked = s.share_data || false;
+                    applySettings(s);
+                }
+            } catch (error) { console.error(error); }
+        }
+
+        // Save settings
+        async function saveSettings() {
+            const token = localStorage.getItem('subnetify-token');
+            if (!token) return;
+            const settings = {
+                compact_mode: document.getElementById('compactMode').checked,
+                animations: document.getElementById('enableAnimations').checked,
+                font_size: document.getElementById('fontSize').value,
+                email_notifications: document.getElementById('emailNotifications').checked,
+                calc_notifications: document.getElementById('calcNotifications').checked,
+                weekly_digest: document.getElementById('weeklyDigest').checked,
+                save_history: document.getElementById('saveHistory').checked,
+                share_data: document.getElementById('shareData').checked
+            };
+            try {
+                const response = await fetch('/api/settings/update', { method: 'PUT', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(settings) });
+                const data = await response.json();
+                if (data.success) { showToast('Settings saved successfully', 'success'); applySettings(settings); }
+            } catch (error) { showToast('Failed to save settings', 'error'); }
+        }
+
+        function applySettings(settings) {
+            if (settings.compact_mode) document.body.classList.add('compact-mode');
+            else document.body.classList.remove('compact-mode');
+            if (!settings.animations) document.body.classList.add('reduce-animations');
+            else document.body.classList.remove('reduce-animations');
+            document.body.classList.remove('font-small', 'font-medium', 'font-large');
+            document.body.classList.add(`font-${settings.font_size}`);
+        }
+
+        // Theme selection
+        document.querySelectorAll('.theme-option').forEach(option => {
+            option.addEventListener('click', () => {
+                const theme = option.dataset.theme;
+                if (theme === 'auto') {
+                    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    document.documentElement.setAttribute('data-theme', systemDark ? 'dark' : 'light');
+                    localStorage.removeItem('subnetify-theme');
+                } else {
+                    document.documentElement.setAttribute('data-theme', theme);
+                    localStorage.setItem('subnetify-theme', theme);
+                }
+                document.querySelectorAll('.theme-option').forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+                saveThemePreference(theme);
+            });
+        });
+
+        async function saveThemePreference(theme) {
+            const token = localStorage.getItem('subnetify-token');
+            if (!token) return;
+            try { await fetch('/api/profile/theme', { method: 'PUT', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ theme }) }); } catch (error) { console.error(error); }
+        }
+
+        // Navigation
+        document.querySelectorAll('.settings-nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const section = item.dataset.section;
+                document.querySelectorAll('.settings-nav-item').forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+                document.querySelectorAll('.settings-section').forEach(sectionDiv => sectionDiv.classList.remove('active'));
+                document.getElementById(`${section}Section`).classList.add('active');
+            });
+        });
+
+        // Listen for changes
+        document.querySelectorAll('#compactMode, #enableAnimations, #fontSize, #emailNotifications, #calcNotifications, #weeklyDigest, #saveHistory, #shareData').forEach(input => {
+            input.addEventListener('change', saveSettings);
+        });
+
+        // Data management
+        async function exportAllData() {
+            const token = localStorage.getItem('subnetify-token');
+            try {
+                const response = await fetch('/api/profile/export-data', { headers: { 'Authorization': `Bearer ${token}` } });
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `subnetify-data-${new Date().toISOString()}.json`;
+                a.click();
+                showToast('Data exported successfully', 'success');
+            } catch (error) { showToast('Export failed', 'error'); }
+        }
+
+        async function clearAllHistory() {
+            if (!confirm('Are you sure you want to clear ALL history? This cannot be undone.')) return;
+            const token = localStorage.getItem('subnetify-token');
+            try {
+                const response = await fetch('/api/history/clear-all', { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await response.json();
+                if (data.success) showToast('History cleared successfully', 'success');
+            } catch (error) { showToast('Failed to clear history', 'error'); }
+        }
+
+        async function deleteAccount() {
+            if (!confirm('WARNING: This will permanently delete your account. This cannot be undone. Are you sure?')) return;
+            const password = prompt('Enter your password to confirm:');
+            if (!password) return;
+            const token = localStorage.getItem('subnetify-token');
+            try {
+                const response = await fetch('/api/profile/delete-account', { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) });
+                const data = await response.json();
+                if (data.success) {
+                    showToast('Account deleted successfully', 'success');
+                    setTimeout(() => { localStorage.clear(); window.location.href = '/'; }, 2000);
+                } else { showToast(data.message, 'error'); }
+            } catch (error) { showToast('Account deletion failed', 'error'); }
+        }
+
+        function viewSessions() { showToast('Session management coming soon', 'info'); }
+        function setup2FA() { showToast('2FA setup coming soon', 'info'); }
+        function generateAPIKey() { showToast('API key generation coming soon', 'info'); }
+        function viewAPIDocs() { window.open('/api/docs', '_blank'); }
+
+        // Theme and user initialization
+        function initTheme() {
+            const savedTheme = localStorage.getItem('subnetify-theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                themeToggle.checked = savedTheme === 'dark';
+                themeToggle.addEventListener('change', () => {
+                    const newTheme = themeToggle.checked ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('subnetify-theme', newTheme);
+                });
+            }
+            // Set active theme option
+            const currentTheme = savedTheme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : savedTheme;
+            document.querySelectorAll('.theme-option').forEach(opt => {
+                if (opt.dataset.theme === currentTheme) opt.classList.add('active');
+            });
+        }
+
+        async function loadUser() {
+            const token = localStorage.getItem('subnetify-token');
+            if (!token) { window.location.href = '/login'; return; }
+            try {
+                const response = await fetch('/api/auth/verify', { headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await response.json();
+                if (data.success && data.user) {
+                    const avatar = document.getElementById('userAvatar');
+                    if (avatar) {
+                        if (data.user.avatar_url) { avatar.style.backgroundImage = `url(${data.user.avatar_url})`; avatar.style.backgroundSize = 'cover'; avatar.textContent = ''; }
+                        else { avatar.textContent = (data.user.username?.[0] || 'U').toUpperCase(); }
+                    }
+                } else { localStorage.removeItem('subnetify-token'); window.location.href = '/login'; }
+            } catch (error) { console.error(error); }
+        }
+
+        function initSidebar() {
+            const toggle = document.getElementById('sidebarToggle');
+            const sidebar = document.querySelector('.sidebar');
+            if (toggle && sidebar) toggle.addEventListener('click', () => sidebar.classList.toggle('active'));
+        }
+
+        function initLogout() {
+            const btn = document.getElementById('logoutBtn');
+            if (btn) {
+                btn.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    const token = localStorage.getItem('subnetify-token');
+                    if (token) await fetch('/api/auth/logout', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } }).catch(console.error);
+                    localStorage.clear();
+                    window.location.href = '/login';
+                });
+            }
+        }
+
+        initTheme();
+        initSidebar();
+        initLogout();
+        loadUser();
+        loadSettings();
+    </script>
+    <!-- Mobile Bottom Navigation Bar -->
+<div class="mobile-bottom-nav">
+    <a href="/dashboard" class="mobile-nav-item">
+        <i class="fas fa-tachometer-alt"></i>
+        <span>Home</span>
+    </a>
+    <a href="/subnet-calculator" class="mobile-nav-item">
+        <i class="fas fa-network-wired"></i>
+        <span>Subnet</span>
+    </a>
+    <a href="/converter" class="mobile-nav-item">
+        <i class="fas fa-exchange-alt"></i>
+        <span>Convert</span>
+    </a>
+    <a href="/calculator" class="mobile-nav-item">
+        <i class="fas fa-calculator"></i>
+        <span>Calc</span>
+    </a>
+    <a href="/tools" class="mobile-nav-item">
+        <i class="fas fa-tools"></i>
+        <span>Tools</span>
+    </a>
+    <a href="/profile" class="mobile-nav-item">
+        <i class="fas fa-user"></i>
+        <span>Profile</span>
+    </a>
+</div>
+</body>
+</html>

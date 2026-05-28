@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email | Subnetify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .auth-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .auth-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+            animation: fadeInUp 0.5s ease-out;
+            text-align: center;
+        }
+
+        .auth-header {
+            margin-bottom: 2rem;
+        }
+
+        .auth-header .logo {
+            font-size: 2rem;
+            display: inline-block;
+            margin-bottom: 1rem;
+            text-decoration: none;
+        }
+
+        .verification-status {
+            margin: 2rem 0;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        .success-state, .error-state {
+            padding: 2rem;
+            border-radius: 12px;
+        }
+
+        .success-state {
+            background: rgba(0, 200, 83, 0.1);
+            border: 1px solid rgba(0, 200, 83, 0.3);
+        }
+
+        .error-state {
+            background: rgba(244, 67, 54, 0.1);
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+
+        .success-state i, .error-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .success-state i {
+            color: #00c853;
+        }
+
+        .error-state i {
+            color: #f44336;
+        }
+
+        .btn {
+            margin-top: 1rem;
+        }
+
+        .auth-footer {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .auth-footer a {
+            color: var(--accent-primary);
+            text-decoration: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <a href="/" class="logo">Subnetify</a>
+                <h2>Email Verification</h2>
+                <p id="verificationMessage">Verifying your email address...</p>
+            </div>
+            
+            <div id="verificationStatus" class="verification-status">
+                <div class="spinner"></div>
+            </div>
+            
+            <div class="auth-footer">
+                <p><a href="/login">← Back to Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function verifyEmail() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const token = urlParams.get('token');
+            const messageEl = document.getElementById('verificationMessage');
+            const statusEl = document.getElementById('verificationStatus');
+            
+            if (!token) {
+                messageEl.textContent = 'Invalid verification link';
+                statusEl.innerHTML = `
+                    <div class="error-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>The verification link is invalid or missing.</p>
+                        <a href="/resend-verification" class="btn btn-primary">Resend Verification Email</a>
+                    </div>
+                `;
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/auth/verify-email/${token}`, {
+                    method: 'GET'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    messageEl.textContent = 'Email Verified Successfully!';
+                    statusEl.innerHTML = `
+                        <div class="success-state">
+                            <i class="fas fa-check-circle"></i>
+                            <p>Your email has been verified. You can now log in to your account.</p>
+                            <a href="/login" class="btn btn-primary">Proceed to Login</a>
+                        </div>
+                    `;
+                } else {
+                    messageEl.textContent = 'Verification Failed';
+                    statusEl.innerHTML = `
+                        <div class="error-state">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <p>${data.message || 'Unable to verify your email. The link may have expired.'}</p>
+                            <a href="/resend-verification" class="btn btn-outline">Resend Verification Email</a>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Verification error:', error);
+                statusEl.innerHTML = `
+                    <div class="error-state">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <p>Network error. Please try again later.</p>
+                        <a href="/resend-verification" class="btn btn-outline">Resend Verification Email</a>
+                    </div>
+                `;
+            }
+        }
+        
+        verifyEmail();
+    </script>
+</body>
+</html>

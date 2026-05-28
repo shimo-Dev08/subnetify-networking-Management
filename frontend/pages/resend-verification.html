@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resend Verification | Subnetify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card animate-in">
+            <div class="auth-header">
+                <a href="/" class="logo">Subnetify</a>
+                <h2>Resend Verification Email</h2>
+                <p>Enter your email to receive a new verification link</p>
+            </div>
+            
+            <form id="resendForm" class="auth-form">
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <div class="input-group">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" class="form-control" placeholder="Enter your email" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-paper-plane"></i> Resend Verification
+                </button>
+            </form>
+            
+            <div class="auth-footer">
+                <p><a href="/login">← Back to Login</a></p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('resendForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            
+            try {
+                const response = await fetch('/api/auth/resend-verification', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                
+                const data = await response.json();
+                showToast(data.message, 'success');
+                
+                if (data.success) {
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 3000);
+                }
+            } catch (error) {
+                showToast('Failed to resend verification email', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Resend Verification';
+            }
+        });
+    </script>
+</body>
+</html>

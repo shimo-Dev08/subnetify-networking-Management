@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programmer Calculator | Subnetify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .calculator-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+        }
+        
+        .calculator-main {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 1.5rem;
+        }
+        
+        .calculator-mode-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+        }
+        
+        .mode-btn {
+            padding: 0.6rem 1.2rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border-radius: 8px;
+        }
+        
+        .mode-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--accent-primary);
+        }
+        
+        .mode-btn.active {
+            color: var(--accent-primary);
+            background: rgba(0, 212, 255, 0.1);
+        }
+        
+        .base-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .base-btn {
+            padding: 0.5rem 1rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: monospace;
+            transition: all 0.3s ease;
+        }
+        
+        .base-btn:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-2px);
+        }
+        
+        .base-btn.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border-color: transparent;
+        }
+        
+        .calculator-display {
+            margin-bottom: 1.5rem;
+        }
+        
+        .calc-input {
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 2rem;
+            text-align: right;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        
+        .calc-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+        
+        .calc-history-preview {
+            text-align: right;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            font-family: monospace;
+            min-height: 30px;
+        }
+        
+        .calculator-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .calc-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+        }
+        
+        .calc-btn {
+            padding: 1rem;
+            font-size: 1.2rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        
+        .calc-btn:hover {
+            background: var(--accent-primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 212, 255, 0.3);
+        }
+        
+        .calc-btn:active {
+            transform: translateY(0);
+        }
+        
+        .calc-btn.op {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border-color: transparent;
+        }
+        
+        .calc-btn.func {
+            background: var(--bg-secondary);
+            color: var(--accent-primary);
+            border-color: var(--border-color);
+        }
+        
+        .calc-btn.num {
+            font-weight: 600;
+        }
+        
+        .calculator-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .history-list {
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .history-item:hover {
+            background: var(--bg-tertiary);
+        }
+        
+        .history-expression {
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        
+        .history-result {
+            font-weight: bold;
+            color: var(--accent-primary);
+            font-size: 1rem;
+            margin-top: 0.25rem;
+        }
+        
+        .history-time {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+        
+        .bitwise-buttons, .scientific-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+        
+        kbd {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+        
+        .toast {
+            background: var(--card-bg);
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            animation: slideInRight 0.3s ease-out;
+            min-width: 250px;
+        }
+        
+        .toast.success { border-left-color: #00c853; }
+        .toast.error { border-left-color: #f44336; }
+        .toast.warning { border-left-color: #ff9800; }
+        
+        .toast-content {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @media (max-width: 968px) {
+            .calculator-wrapper { grid-template-columns: 1fr; }
+            .calc-row { gap: 0.5rem; }
+            .calc-btn { padding: 0.8rem; font-size: 1rem; }
+        }
+        
+        @media (max-width: 480px) {
+            .calc-row { gap: 0.4rem; }
+            .calc-btn { padding: 0.6rem; font-size: 0.9rem; }
+            .base-selector { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="logo">Subnetify</a>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item"><a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                    <li class="nav-item"><a href="/subnet-calculator" class="nav-link"><i class="fas fa-network-wired"></i><span>Subnet Calculator</span></a></li>
+                    <li class="nav-item"><a href="/converter" class="nav-link"><i class="fas fa-exchange-alt"></i><span>Number Converter</span></a></li>
+                    <li class="nav-item"><a href="/calculator" class="nav-link active"><i class="fas fa-calculator"></i><span>Programmer Calc</span></a></li>
+                    <li class="nav-item"><a href="/tools" class="nav-link"><i class="fas fa-tools"></i><span>Networking Tools</span></a></li>
+                    <li class="nav-item"><a href="/history" class="nav-link"><i class="fas fa-history"></i><span>History</span></a></li>
+                    <li class="nav-item"><a href="/profile" class="nav-link"><i class="fas fa-user"></i><span>Profile</span></a></li>
+                    <li class="nav-item"><a href="/settings" class="nav-link"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <button id="sidebarToggle" class="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+                <div class="theme-switch-wrapper">
+                    <label class="theme-switch">
+                        <input type="checkbox" id="themeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+               <div class="user-menu">
+                    <div class="user-avatar" id="userAvatar"></div>
+                    <div class="user-dropdown">
+                        <div class="user-dropdown-header">
+                            <div class="user-dropdown-name" id="userDropdownName">User Name</div>
+                            <div class="user-dropdown-email" id="userDropdownEmail">user@example.com</div>
+                        </div>
+                        <a href="/profile" class="user-dropdown-item">
+                            <i class="fas fa-user"></i>
+                            <span>My Profile</span>
+                        </a>
+                        <a href="/dashboard" class="user-dropdown-item">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <a href="/settings" class="user-dropdown-item">
+                            <i class="fas fa-cog"></i>
+                            <span>Settings</span>
+                        </a>
+                        <a href="/history" class="user-dropdown-item">
+                            <i class="fas fa-history"></i>
+                            <span>History</span>
+                        </a>
+                        <div class="user-dropdown-divider"></div>
+                        <a href="#" id="logoutBtn" class="user-dropdown-item user-dropdown-logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+            <div class="container">
+                <div class="page-header">
+                    <h1><i class="fas fa-calculator"></i> Programmer Calculator</h1>
+                    <p>Advanced calculator with bitwise operations, scientific functions, and multiple base support</p>
+                </div>
+
+                <div class="calculator-wrapper">
+                    <div class="calculator-main">
+                        <div class="calculator-mode-selector">
+                            <button class="mode-btn active" data-mode="standard">Standard</button>
+                            <button class="mode-btn" data-mode="scientific">Scientific</button>
+                            <button class="mode-btn" data-mode="programmer">Programmer</button>
+                        </div>
+                        
+                        <div class="base-selector" id="baseSelector" style="display: none;">
+                            <button class="base-btn" data-base="bin">BIN</button>
+                            <button class="base-btn" data-base="oct">OCT</button>
+                            <button class="base-btn active" data-base="dec">DEC</button>
+                            <button class="base-btn" data-base="hex">HEX</button>
+                        </div>
+                        
+                        <div class="calculator-display">
+                            <input type="text" id="calcDisplay" class="calc-input" readonly value="0">
+                            <div class="calc-history-preview" id="calcHistoryPreview"></div>
+                        </div>
+                        
+                        <div class="calculator-buttons">
+                            <div class="calc-row">
+                                <button class="calc-btn func" onclick="calculator.clear()">AC</button>
+                                <button class="calc-btn func" onclick="calculator.backspace()">⌫</button>
+                                <button class="calc-btn func" onclick="calculator.percent()">%</button>
+                                <button class="calc-btn op" onclick="calculator.setOperation('/')">÷</button>
+                            </div>
+                            <div class="calc-row">
+                                <button class="calc-btn num" onclick="calculator.appendNumber('7')">7</button>
+                                <button class="calc-btn num" onclick="calculator.appendNumber('8')">8</button>
+                                <button class="calc-btn num" onclick="calculator.appendNumber('9')">9</button>
+                                <button class="calc-btn op" onclick="calculator.setOperation('*')">×</button>
+                            </div>
+                            <div class="calc-row">
+                                <button class="calc-btn num" onclick="calculator.appendNumber('4')">4</button>
+                                <button class="calc-btn num" onclick="calculator.appendNumber('5')">5</button>
+                                <button class="calc-btn num" onclick="calculator.appendNumber('6')">6</button>
+                                <button class="calc-btn op" onclick="calculator.setOperation('-')">-</button>
+                            </div>
+                            <div class="calc-row">
+                                <button class="calc-btn num" onclick="calculator.appendNumber('1')">1</button>
+                                <button class="calc-btn num" onclick="calculator.appendNumber('2')">2</button>
+                                <button class="calc-btn num" onclick="calculator.appendNumber('3')">3</button>
+                                <button class="calc-btn op" onclick="calculator.setOperation('+')">+</button>
+                            </div>
+                            <div class="calc-row">
+                                <button class="calc-btn num" onclick="calculator.appendNumber('0')">0</button>
+                                <button class="calc-btn num" onclick="calculator.appendNumber('00')">00</button>
+                                <button class="calc-btn num" onclick="calculator.appendNumber('.')">.</button>
+                                <button class="calc-btn op" onclick="calculator.calculate()">=</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="calculator-sidebar">
+                        <div class="card">
+                            <h3><i class="fas fa-history"></i> Calculation History</h3>
+                            <div id="calcHistoryList" class="history-list">
+                                <p class="text-muted" style="text-align: center; padding: 1rem;">No calculations yet</p>
+                            </div>
+                            <button class="btn btn-outline btn-sm" onclick="calculator.clearHistory()" style="margin-top: 1rem; width: 100%;">
+                                <i class="fas fa-trash"></i> Clear History
+                            </button>
+                        </div>
+                        
+                        <div class="card" id="bitwiseCard" style="display: none;">
+                            <h3><i class="fas fa-code"></i> Bitwise Operations</h3>
+                            <div class="bitwise-buttons">
+                                <button class="btn btn-outline" onclick="calculator.bitwiseOperation('and')">AND (&)</button>
+                                <button class="btn btn-outline" onclick="calculator.bitwiseOperation('or')">OR (|)</button>
+                                <button class="btn btn-outline" onclick="calculator.bitwiseOperation('xor')">XOR (^)</button>
+                                <button class="btn btn-outline" onclick="calculator.bitwiseOperation('not')">NOT (~)</button>
+                                <button class="btn btn-outline" onclick="calculator.bitwiseOperation('lshift')">SHL (<<)</button>
+                                <button class="btn btn-outline" onclick="calculator.bitwiseOperation('rshift')">SHR (>>)</button>
+                            </div>
+                        </div>
+                        
+                        <div class="card" id="scientificCard" style="display: none;">
+                            <h3><i class="fas fa-chart-line"></i> Scientific Functions</h3>
+                            <div class="scientific-buttons">
+                                <button class="btn btn-outline" onclick="calculator.scientificFunction('sin')">sin</button>
+                                <button class="btn btn-outline" onclick="calculator.scientificFunction('cos')">cos</button>
+                                <button class="btn btn-outline" onclick="calculator.scientificFunction('tan')">tan</button>
+                                <button class="btn btn-outline" onclick="calculator.scientificFunction('log')">log₁₀</button>
+                                <button class="btn btn-outline" onclick="calculator.scientificFunction('ln')">ln</button>
+                                <button class="btn btn-outline" onclick="calculator.scientificFunction('sqrt')">√</button>
+                                <button class="btn btn-outline" onclick="calculator.scientificFunction('pow')">x²</button>
+                                <button class="btn btn-outline" onclick="calculator.scientificFunction('exp')">eˣ</button>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <h3><i class="fas fa-keyboard"></i> Keyboard Shortcuts</h3>
+                            <div style="font-size: 0.85rem;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                    <kbd>0-9</kbd> <span>Numbers</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                    <kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd> <span>Operations</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                    <kbd>Enter</kbd> <span>Calculate</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <kbd>Esc</kbd> <span>Clear</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-top: 0.5rem;">
+                                    <kbd>Backspace</kbd> <span>Delete</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script>
+        // Toast notification
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) {
+                const newContainer = document.createElement('div');
+                newContainer.id = 'toastContainer';
+                newContainer.className = 'toast-container';
+                document.body.appendChild(newContainer);
+                return showToast(message, type);
+            }
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            let icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+            toast.innerHTML = `<div class="toast-content"><i class="fas ${icon}"></i><span>${message}</span></div>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        // Calculator Class
+        class Calculator {
+            constructor() {
+                this.currentValue = '0';
+                this.previousValue = null;
+                this.operation = null;
+                this.mode = 'standard';
+                this.base = 'dec';
+                this.history = [];
+                this.newNumber = true;
+                this.init();
+            }
+            
+            init() {
+                this.updateDisplay();
+                this.updateHistoryList();
+                this.bindModeButtons();
+                this.bindBaseButtons();
+                this.bindKeyboard();
+                console.log('Calculator initialized');
+            }
+            
+            bindModeButtons() {
+                document.querySelectorAll('.mode-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const mode = btn.getAttribute('data-mode');
+                        this.setMode(mode);
+                    });
+                });
+            }
+            
+            bindBaseButtons() {
+                document.querySelectorAll('.base-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const base = btn.getAttribute('data-base');
+                        this.setBase(base);
+                    });
+                });
+            }
+            
+            bindKeyboard() {
+                document.addEventListener('keydown', (e) => {
+                    const key = e.key;
+                    if (/[0-9]/.test(key)) {
+                        e.preventDefault();
+                        this.appendNumber(key);
+                    } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+                        e.preventDefault();
+                        this.setOperation(key);
+                    } else if (key === 'Enter' || key === '=') {
+                        e.preventDefault();
+                        this.calculate();
+                    } else if (key === 'Escape') {
+                        e.preventDefault();
+                        this.clear();
+                    } else if (key === 'Backspace') {
+                        e.preventDefault();
+                        this.backspace();
+                    }
+                });
+            }
+            
+            appendNumber(num) {
+                console.log('Appending:', num);
+                if (this.newNumber) {
+                    this.currentValue = num;
+                    this.newNumber = false;
+                } else {
+                    this.currentValue += num;
+                }
+                this.updateDisplay();
+            }
+            
+            setOperation(op) {
+                console.log('Setting operation:', op);
+                if (this.previousValue !== null && !this.newNumber) {
+                    this.calculate();
+                }
+                this.operation = op;
+                this.previousValue = this.parseValue(this.currentValue);
+                this.newNumber = true;
+                this.updateHistoryPreview();
+            }
+            
+            calculate() {
+                console.log('Calculating...');
+                if (this.previousValue === null || this.operation === null) return;
+                
+                const prev = this.previousValue;
+                const current = this.parseValue(this.currentValue);
+                let result;
+                
+                switch(this.operation) {
+                    case '+': result = prev + current; break;
+                    case '-': result = prev - current; break;
+                    case '*': result = prev * current; break;
+                    case '/': result = prev / current; break;
+                    case '%': result = prev % current; break;
+                    default: return;
+                }
+                
+                const expression = `${this.formatValue(prev)} ${this.operation} ${this.formatValue(current)}`;
+                this.addToHistory(expression, result);
+                this.currentValue = this.formatResult(result);
+                this.previousValue = null;
+                this.operation = null;
+                this.newNumber = true;
+                this.updateDisplay();
+                this.updateHistoryPreview();
+                showToast('Calculation completed', 'success');
+            }
+            
+            bitwiseOperation(op) {
+                const value = this.parseValue(this.currentValue);
+                let result;
+                let input;
+                
+                switch(op) {
+                    case 'and':
+                        input = prompt('Enter value for AND operation:', '0');
+                        if (input !== null) result = value & this.parseValue(input);
+                        break;
+                    case 'or':
+                        input = prompt('Enter value for OR operation:', '0');
+                        if (input !== null) result = value | this.parseValue(input);
+                        break;
+                    case 'xor':
+                        input = prompt('Enter value for XOR operation:', '0');
+                        if (input !== null) result = value ^ this.parseValue(input);
+                        break;
+                    case 'not':
+                        result = ~value;
+                        break;
+                    case 'lshift':
+                        input = prompt('Enter shift amount:', '1');
+                        if (input !== null) result = value << parseInt(input);
+                        break;
+                    case 'rshift':
+                        input = prompt('Enter shift amount:', '1');
+                        if (input !== null) result = value >> parseInt(input);
+                        break;
+                    default: return;
+                }
+                
+                if (result !== undefined) {
+                    this.addToHistory(`${this.currentValue} ${op.toUpperCase()}`, result);
+                    this.currentValue = this.formatResult(result);
+                    this.newNumber = true;
+                    this.updateDisplay();
+                    showToast(`${op.toUpperCase()} operation completed`, 'success');
+                }
+            }
+            
+            scientificFunction(func) {
+                const value = this.parseValue(this.currentValue);
+                let result;
+                
+                switch(func) {
+                    case 'sin': result = Math.sin(value); break;
+                    case 'cos': result = Math.cos(value); break;
+                    case 'tan': result = Math.tan(value); break;
+                    case 'log': result = Math.log10(value); break;
+                    case 'ln': result = Math.log(value); break;
+                    case 'sqrt': result = Math.sqrt(value); break;
+                    case 'pow': result = Math.pow(value, 2); break;
+                    case 'exp': result = Math.exp(value); break;
+                    default: return;
+                }
+                
+                this.addToHistory(`${func}(${this.currentValue})`, result);
+                this.currentValue = this.formatResult(result);
+                this.newNumber = true;
+                this.updateDisplay();
+                showToast(`${func} calculation completed`, 'success');
+            }
+            
+            parseValue(value) {
+                switch(this.base) {
+                    case 'bin': return parseInt(value, 2);
+                    case 'oct': return parseInt(value, 8);
+                    case 'dec': return parseFloat(value);
+                    case 'hex': return parseInt(value, 16);
+                    default: return parseFloat(value);
+                }
+            }
+            
+            formatValue(value) {
+                if (typeof value !== 'number') return value;
+                switch(this.base) {
+                    case 'bin': return Math.floor(value).toString(2);
+                    case 'oct': return Math.floor(value).toString(8);
+                    case 'dec': return value.toString();
+                    case 'hex': return Math.floor(value).toString(16).toUpperCase();
+                    default: return value.toString();
+                }
+            }
+            
+            formatResult(result) {
+                if (isNaN(result) || !isFinite(result)) return 'Error';
+                switch(this.base) {
+                    case 'bin': return Math.floor(result).toString(2);
+                    case 'oct': return Math.floor(result).toString(8);
+                    case 'dec': return result.toString();
+                    case 'hex': return Math.floor(result).toString(16).toUpperCase();
+                    default: return result.toString();
+                }
+            }
+            
+            setMode(mode) {
+                this.mode = mode;
+                document.querySelectorAll('.mode-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
+                });
+                
+                const scientificCard = document.getElementById('scientificCard');
+                const bitwiseCard = document.getElementById('bitwiseCard');
+                const baseSelector = document.getElementById('baseSelector');
+                
+                if (mode === 'scientific') {
+                    if(scientificCard) scientificCard.style.display = 'block';
+                    if(bitwiseCard) bitwiseCard.style.display = 'none';
+                    if(baseSelector) baseSelector.style.display = 'none';
+                } else if (mode === 'programmer') {
+                    if(scientificCard) scientificCard.style.display = 'none';
+                    if(bitwiseCard) bitwiseCard.style.display = 'block';
+                    if(baseSelector) baseSelector.style.display = 'flex';
+                } else {
+                    if(scientificCard) scientificCard.style.display = 'none';
+                    if(bitwiseCard) bitwiseCard.style.display = 'none';
+                    if(baseSelector) baseSelector.style.display = 'none';
+                }
+                showToast(`${mode.charAt(0).toUpperCase() + mode.slice(1)} mode activated`, 'info');
+            }
+            
+            setBase(base) {
+                if (this.mode !== 'programmer') return;
+                const currentDecimal = this.parseValue(this.currentValue);
+                this.base = base;
+                this.currentValue = this.formatResult(currentDecimal);
+                document.querySelectorAll('.base-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-base') === base);
+                });
+                this.updateDisplay();
+                showToast(`Base changed to ${base.toUpperCase()}`, 'info');
+            }
+            
+            clear() {
+                this.currentValue = '0';
+                this.previousValue = null;
+                this.operation = null;
+                this.newNumber = true;
+                this.updateDisplay();
+                this.updateHistoryPreview();
+            }
+            
+            backspace() {
+                if (this.currentValue.length > 1) {
+                    this.currentValue = this.currentValue.slice(0, -1);
+                } else {
+                    this.currentValue = '0';
+                }
+                this.updateDisplay();
+            }
+            
+            percent() {
+                const value = this.parseValue(this.currentValue);
+                this.currentValue = this.formatResult(value / 100);
+                this.updateDisplay();
+            }
+            
+            updateDisplay() {
+                const display = document.getElementById('calcDisplay');
+                if (display) {
+                    display.value = this.currentValue;
+                }
+            }
+            
+            updateHistoryPreview() {
+                const preview = document.getElementById('calcHistoryPreview');
+                if (preview && this.previousValue !== null && this.operation) {
+                    preview.textContent = `${this.formatValue(this.previousValue)} ${this.operation}`;
+                } else if (preview) {
+                    preview.textContent = '';
+                }
+            }
+            
+            addToHistory(expression, result) {
+                const formattedResult = this.formatResult(result);
+                this.history.unshift({ 
+                    expression, 
+                    result: formattedResult, 
+                    timestamp: new Date() 
+                });
+                if (this.history.length > 50) this.history.pop();
+                this.updateHistoryList();
+                this.saveToBackend(expression, formattedResult);
+            }
+            
+            updateHistoryList() {
+                const historyDiv = document.getElementById('calcHistoryList');
+                if (!historyDiv) return;
+                
+                if (this.history.length === 0) {
+                    historyDiv.innerHTML = '<p class="text-muted" style="text-align: center; padding: 1rem;">No calculations yet</p>';
+                    return;
+                }
+                
+                historyDiv.innerHTML = this.history.map((item, index) => `
+                    <div class="history-item" onclick="calculator.reuseCalculation('${item.expression.replace(/'/g, "\\'")}', '${item.result}')">
+                        <div class="history-expression">${item.expression}</div>
+                        <div class="history-result">= ${item.result}</div>
+                        <div class="history-time">
+                            <i class="far fa-clock"></i> ${new Date(item.timestamp).toLocaleTimeString()}
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            clearHistory() {
+                this.history = [];
+                this.updateHistoryList();
+                showToast('History cleared', 'success');
+            }
+            
+            reuseCalculation(expression, result) {
+                this.currentValue = result;
+                this.newNumber = true;
+                this.updateDisplay();
+                showToast('Calculation reused', 'success');
+            }
+            
+            async saveToBackend(expression, result) {
+                const token = localStorage.getItem('subnetify-token');
+                if (!token) return;
+                try {
+                    await fetch('/api/calculator/save', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ expression, result, mode: this.mode })
+                    });
+                } catch (error) {
+                    console.error('Failed to save calculation:', error);
+                }
+            }
+        }
+        
+        // Initialize calculator globally
+        let calculator;
+        
+        // Theme initialization
+        function initTheme() {
+            const savedTheme = localStorage.getItem('subnetify-theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                themeToggle.checked = savedTheme === 'dark';
+                themeToggle.addEventListener('change', () => {
+                    const newTheme = themeToggle.checked ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('subnetify-theme', newTheme);
+                });
+            }
+        }
+        
+        // Load user data
+        async function loadUser() {
+            const token = localStorage.getItem('subnetify-token');
+            if (!token) {
+                window.location.href = '/login';
+                return;
+            }
+            try {
+                const response = await fetch('/api/auth/verify', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                if (data.success && data.user) {
+                    const avatar = document.getElementById('userAvatar');
+                    if (avatar) {
+                        if (data.user.avatar_url) {
+                            avatar.style.backgroundImage = `url(${data.user.avatar_url})`;
+                            avatar.style.backgroundSize = 'cover';
+                            avatar.style.backgroundPosition = 'center';
+                            avatar.textContent = '';
+                        } else {
+                            avatar.textContent = (data.user.username?.[0] || 'U').toUpperCase();
+                        }
+                    }
+                } else {
+                    localStorage.removeItem('subnetify-token');
+                    window.location.href = '/login';
+                }
+            } catch (error) {
+                console.error('Failed to load user:', error);
+            }
+        }
+        
+        // Sidebar toggle
+        function initSidebar() {
+            const toggle = document.getElementById('sidebarToggle');
+            const sidebar = document.querySelector('.sidebar');
+            if (toggle && sidebar) {
+                toggle.addEventListener('click', () => sidebar.classList.toggle('active'));
+            }
+        }
+        
+        // Logout
+        function initLogout() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    const token = localStorage.getItem('subnetify-token');
+                    if (token) {
+                        await fetch('/api/auth/logout', {
+                            method: 'POST',
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        }).catch(console.error);
+                    }
+                    localStorage.clear();
+                    window.location.href = '/login';
+                });
+            }
+        }
+        
+        // Initialize everything when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            calculator = new Calculator();
+            initTheme();
+            initSidebar();
+            initLogout();
+            loadUser();
+        });
+    </script>
+
+    <!-- Mobile Bottom Navigation Bar -->
+<div class="mobile-bottom-nav">
+    <a href="/dashboard" class="mobile-nav-item">
+        <i class="fas fa-tachometer-alt"></i>
+        <span>Home</span>
+    </a>
+    <a href="/subnet-calculator" class="mobile-nav-item">
+        <i class="fas fa-network-wired"></i>
+        <span>Subnet</span>
+    </a>
+    <a href="/converter" class="mobile-nav-item">
+        <i class="fas fa-exchange-alt"></i>
+        <span>Convert</span>
+    </a>
+    <a href="/calculator" class="mobile-nav-item">
+        <i class="fas fa-calculator"></i>
+        <span>Calc</span>
+    </a>
+    <a href="/tools" class="mobile-nav-item">
+        <i class="fas fa-tools"></i>
+        <span>Tools</span>
+    </a>
+    <a href="/profile" class="mobile-nav-item">
+        <i class="fas fa-user"></i>
+        <span>Profile</span>
+    </a>
+</div>
+</body>
+</html>

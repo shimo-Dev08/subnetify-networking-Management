@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maintenance | Subnetify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="maintenance-page">
+    <div class="maintenance-container">
+        <div class="maintenance-content animate-in">
+            <div class="maintenance-icon">
+                <i class="fas fa-tools"></i>
+                <i class="fas fa-cog fa-spin"></i>
+            </div>
+            <h1>Under Maintenance</h1>
+            <p>We're currently performing scheduled maintenance to improve your experience.</p>
+            <div class="maintenance-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 65%"></div>
+                </div>
+                <p class="estimated-time">
+                    <i class="fas fa-clock"></i> Estimated completion: ~30 minutes
+                </p>
+            </div>
+            <div class="maintenance-features">
+                <h3>What we're improving:</h3>
+                <ul>
+                    <li><i class="fas fa-check-circle"></i> Subnet calculator performance</li>
+                    <li><i class="fas fa-check-circle"></i> New number conversion algorithms</li>
+                    <li><i class="fas fa-check-circle"></i> Enhanced security features</li>
+                    <li><i class="fas fa-check-circle"></i> Database optimization</li>
+                </ul>
+            </div>
+            <div class="maintenance-contact">
+                <p>Follow us for updates:</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-github"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                </div>
+            </div>
+            <div class="maintenance-refresh">
+                <button onclick="location.reload()" class="btn btn-primary">
+                    <i class="fas fa-sync-alt"></i> Check Status
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        .maintenance-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .maintenance-container {
+            text-align: center;
+            padding: 2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .maintenance-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+        
+        .maintenance-icon i:first-child {
+            color: var(--accent-primary);
+            font-size: 6rem;
+        }
+        
+        .maintenance-icon i:last-child {
+            position: absolute;
+            bottom: -10px;
+            right: -10px;
+            font-size: 2rem;
+            color: var(--accent-warning);
+        }
+        
+        .maintenance-progress {
+            margin: 2rem 0;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 4px;
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+        
+        .estimated-time {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .maintenance-features {
+            text-align: left;
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+        }
+        
+        .maintenance-features ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .maintenance-features li {
+            margin: 0.75rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .maintenance-features li i {
+            color: var(--accent-success);
+        }
+        
+        .maintenance-contact {
+            margin: 2rem 0;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        
+        .social-links a {
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            transition: var(--transition);
+        }
+        
+        .social-links a:hover {
+            color: var(--accent-primary);
+            transform: translateY(-3px);
+        }
+        
+        .maintenance-refresh {
+            margin-top: 2rem;
+        }
+    </style>
+</body>
+</html>

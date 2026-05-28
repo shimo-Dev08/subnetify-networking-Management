@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Subnetify - Advanced Networking & Cybersecurity Toolkit. Professional subnet calculator, number converter, programmer calculator, and network diagnostic tools.">
+    <meta name="keywords" content="subnet calculator, networking tools, cybersecurity, programmer calculator, network diagnostics">
+    <meta name="author" content="Subnetify">
+    <title>Subnetify - Advanced Networking & Cybersecurity Toolkit</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        /* Landing Page Specific Styles */
+        :root {
+            --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-medium: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Navigation */
+        .landing-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(var(--bg-primary-rgb), 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 1rem 0;
+            transition: var(--transition-medium);
+            border-bottom: 1px solid transparent;
+        }
+
+        .landing-nav.scrolled {
+            background: var(--bg-primary);
+            border-bottom-color: var(--border-color);
+            box-shadow: var(--shadow-md);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition-medium);
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-primary);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            padding: 6rem 2rem 4rem;
+        }
+
+        .hero-content {
+            flex: 1;
+            max-width: 600px;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .btn-large {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            display: block;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Hero Visual */
+        .hero-visual {
+            flex: 1;
+            position: relative;
+            min-height: 500px;
+        }
+
+        .network-animation {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .node {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .node:nth-child(1) { top: 20%; left: 30%; animation-delay: 0s; }
+        .node:nth-child(2) { top: 50%; left: 60%; animation-delay: 0.5s; }
+        .node:nth-child(3) { top: 70%; left: 40%; animation-delay: 1s; }
+        .node:nth-child(4) { top: 30%; left: 70%; animation-delay: 1.5s; }
+        .node:nth-child(5) { top: 80%; left: 20%; animation-delay: 2s; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+        }
+
+        /* Features Section */
+        .features {
+            padding: 5rem 0;
+            background: var(--bg-secondary);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+            transition: var(--transition-medium);
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            transform: scaleX(0);
+            transition: var(--transition-medium);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .feature-card i {
+            font-size: 3rem;
+            color: var(--accent-primary);
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 1rem;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Tools Preview Section */
+        .tools-preview {
+            padding: 5rem 0;
+        }
+
+        .tools-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-tertiary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition-medium);
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .tool-preview {
+            display: none;
+            max-width: 600px;
+            margin: 0 auto;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .tool-preview.active {
+            display: block;
+        }
+
+        .preview-card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .preview-card input,
+        .preview-card select {
+            margin-bottom: 1rem;
+        }
+
+        .preview-result {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        /* Pricing Section */
+        .pricing {
+            padding: 5rem 0;
+            background: var(--bg-secondary);
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .pricing-card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+            transition: var(--transition-medium);
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .pricing-card.popular {
+            transform: scale(1.05);
+            border: 2px solid var(--accent-primary);
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent-primary);
+            color: white;
+            padding: 0.25rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .pricing-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .price {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--accent-primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .price span {
+            font-size: 1rem;
+            font-weight: normal;
+            color: var(--text-muted);
+        }
+
+        .pricing-card ul {
+            list-style: none;
+            padding: 0;
+            margin: 1.5rem 0;
+        }
+
+        .pricing-card li {
+            padding: 0.5rem 0;
+            color: var(--text-secondary);
+        }
+
+        .pricing-card li i {
+            color: var(--accent-success);
+            margin-right: 0.5rem;
+        }
+
+        /* CTA Section */
+        .cta {
+            padding: 5rem 0;
+            text-align: center;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+        }
+
+        .cta h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta p {
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .cta .btn {
+            background: white;
+            color: var(--accent-primary);
+        }
+
+        .cta .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--bg-secondary);
+            padding: 4rem 0 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .footer-brand h3 {
+            margin-bottom: 1rem;
+        }
+
+        .footer-brand p {
+            color: var(--text-secondary);
+        }
+
+        .footer-links h4 {
+            margin-bottom: 1rem;
+        }
+
+        .footer-links a {
+            display: block;
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-bottom: 0.5rem;
+            transition: var(--transition-medium);
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-primary);
+            transform: translateX(5px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            transition: var(--transition-medium);
+        }
+
+        .social-links a:hover {
+            color: var(--accent-primary);
+            transform: translateY(-3px);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .hero {
+                flex-direction: column;
+                text-align: center;
+                padding: 8rem 1rem 4rem;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            .hero-stats {
+                justify-content: center;
+            }
+
+            .hero-visual {
+                display: none;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .nav-links.active {
+                display: flex;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: var(--bg-primary);
+                padding: 1rem;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .pricing-card.popular {
+                transform: scale(1);
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+                padding: 0 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="landing-nav" id="landingNav">
+        <div class="nav-container">
+            <a href="/" class="logo">Subnetify</a>
+            <div class="nav-links" id="navLinks">
+                <a href="#features">Features</a>
+                <a href="#tools">Tools</a>
+                <a href="#pricing">Pricing</a>
+                <a href="/login" class="btn btn-outline">Login</a>
+                <a href="/register" class="btn btn-primary">Get Started</a>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content animate-in">
+            <h1>Master Networking with <span class="gradient-text">Subnetify</span></h1>
+            <p class="hero-subtitle">Advanced subnet calculator, programmer tools, and cybersecurity toolkit all in one powerful platform. Used by 50,000+ network professionals worldwide.</p>
+            <div class="hero-buttons">
+                <a href="/register" class="btn btn-primary btn-large">
+                    <i class="fas fa-rocket"></i> Start Free
+                </a>
+                <a href="#tools" class="btn btn-outline btn-large">
+                    <i class="fas fa-play"></i> Try Demo
+                </a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat">
+                    <span class="stat-number">50K+</span>
+                    <span class="stat-label">Active Users</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">1M+</span>
+                    <span class="stat-label">Calculations</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">99.9%</span>
+                    <span class="stat-label">Uptime</span>
+                </div>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="network-animation">
+                <div class="node"></div>
+                <div class="node"></div>
+                <div class="node"></div>
+                <div class="node"></div>
+                <div class="node"></div>
+                <svg width="100%" height="100%" viewBox="0 0 500 500">
+                    <line x1="150" y1="100" x2="300" y2="250" stroke="var(--accent-primary)" stroke-width="2" stroke-dasharray="5,5" opacity="0.3"/>
+                    <line x1="300" y1="250" x2="350" y2="200" stroke="var(--accent-secondary)" stroke-width="2" stroke-dasharray="5,5" opacity="0.3"/>
+                    <line x1="300" y1="250" x2="200" y2="400" stroke="var(--accent-primary)" stroke-width="2" stroke-dasharray="5,5" opacity="0.3"/>
+                    <line x1="150" y1="100" x2="400" y2="350" stroke="var(--accent-secondary)" stroke-width="2" stroke-dasharray="5,5" opacity="0.3"/>
+                    <circle cx="150" cy="100" r="8" fill="var(--accent-primary)" opacity="0.8">
+                        <animate attributeName="r" values="8;12;8" dur="2s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="300" cy="250" r="10" fill="var(--accent-secondary)" opacity="0.8">
+                        <animate attributeName="r" values="10;15;10" dur="2.5s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="350" cy="200" r="6" fill="var(--accent-primary)" opacity="0.8">
+                        <animate attributeName="r" values="6;10;6" dur="1.8s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="200" cy="400" r="7" fill="var(--accent-secondary)" opacity="0.8">
+                        <animate attributeName="r" values="7;11;7" dur="2.2s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="400" cy="350" r="9" fill="var(--accent-primary)" opacity="0.8">
+                        <animate attributeName="r" values="9;13;9" dur="2.8s" repeatCount="indefinite"/>
+                    </circle>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <div class="section-header">
+                <h2>Powerful Features for Professionals</h2>
+                <p>Everything you need for network engineering and development</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <i class="fas fa-network-wired"></i>
+                    <h3>Subnet Calculator</h3>
+                    <p>Advanced IPv4/IPv6 subnetting with VLSM, CIDR, and supernetting support. Calculate network addresses, broadcast addresses, and host ranges instantly.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-exchange-alt"></i>
+                    <h3>Number Converter</h3>
+                    <p>Convert between binary, decimal, hex, and octal in real-time. Includes ASCII text conversion and base conversion history.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-calculator"></i>
+                    <h3>Programmer Calc</h3>
+                    <p>Bitwise operations, scientific functions, and multiple base support. Perfect for developers and system programmers.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Security Tools</h3>
+                    <p>DNS lookup, WHOIS, port scanner, MAC address lookup, and network diagnostics. Essential for cybersecurity professionals.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Analytics</h3>
+                    <p>Track your calculations with detailed history and insights. Visualize your activity with interactive charts.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Cloud Sync</h3>
+                    <p>Save and sync your calculations across all devices. Access your history anywhere, anytime.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tools Preview Section -->
+    <section id="tools" class="tools-preview">
+        <div class="container">
+            <div class="section-header">
+                <h2>Try Our Tools</h2>
+                <p>Experience the power of Subnetify's toolkit</p>
+            </div>
+            <div class="tools-tabs">
+                <button class="tab-btn active" data-tool="subnet">Subnet Calculator</button>
+                <button class="tab-btn" data-tool="converter">Number Converter</button>
+                <button class="tab-btn" data-tool="calculator">Calculator</button>
+            </div>
+            <div class="tool-preview active" id="subnet-preview">
+                <div class="preview-card">
+                    <input type="text" placeholder="192.168.1.0" id="preview-ip" class="form-control">
+                    <input type="number" placeholder="24" id="preview-cidr" class="form-control" value="24">
+                    <button class="btn btn-primary" onclick="previewSubnet()">Calculate</button>
+                    <div id="preview-results"></div>
+                </div>
+            </div>
+            <div class="tool-preview" id="converter-preview">
+                <div class="preview-card">
+                    <input type="text" placeholder="255" id="preview-value" class="form-control">
+                    <select id="preview-from" class="form-control">
+                        <option value="decimal">Decimal</option>
+                        <option value="binary">Binary</option>
+                        <option value="hex">Hexadecimal</option>
+                        <option value="octal">Octal</option>
+                    </select>
+                    <select id="preview-to" class="form-control">
+                        <option value="binary">Binary</option>
+                        <option value="decimal">Decimal</option>
+                        <option value="hex" selected>Hexadecimal</option>
+                        <option value="octal">Octal</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="previewConvert()">Convert</button>
+                    <div id="preview-convert-results"></div>
+                </div>
+            </div>
+            <div class="tool-preview" id="calculator-preview">
+                <div class="preview-card">
+                    <div class="calculator-demo">
+                        <div class="demo-display">0</div>
+                        <div class="demo-buttons">
+                            <button class="demo-btn" onclick="demoAppend('7')">7</button>
+                            <button class="demo-btn" onclick="demoAppend('8')">8</button>
+                            <button class="demo-btn" onclick="demoAppend('9')">9</button>
+                            <button class="demo-btn op" onclick="demoOp('/')">÷</button>
+                            <button class="demo-btn" onclick="demoAppend('4')">4</button>
+                            <button class="demo-btn" onclick="demoAppend('5')">5</button>
+                            <button class="demo-btn" onclick="demoAppend('6')">6</button>
+                            <button class="demo-btn op" onclick="demoOp('*')">×</button>
+                            <button class="demo-btn" onclick="demoAppend('1')">1</button>
+                            <button class="demo-btn" onclick="demoAppend('2')">2</button>
+                            <button class="demo-btn" onclick="demoAppend('3')">3</button>
+                            <button class="demo-btn op" onclick="demoOp('-')">-</button>
+                            <button class="demo-btn" onclick="demoAppend('0')">0</button>
+                            <button class="demo-btn" onclick="demoClear()">C</button>
+                            <button class="demo-btn op" onclick="demoCalculate()">=</button>
+                            <button class="demo-btn op" onclick="demoOp('+')">+</button>
+                        </div>
+                    </div>
+                    <p class="text-muted" style="text-align: center; margin-top: 1rem;">
+                        <a href="/register">Sign up for full calculator features →</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="pricing">
+        <div class="container">
+            <div class="section-header">
+                <h2>Simple, Transparent Pricing</h2>
+                <p>Choose the plan that works for you</p>
+            </div>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h3>Free</h3>
+                    <div class="price">$0<span>/month</span></div>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Basic subnet calculator</li>
+                        <li><i class="fas fa-check"></i> Number converter</li>
+                        <li><i class="fas fa-check"></i> 50 calculations/month</li>
+                        <li><i class="fas fa-check"></i> Basic support</li>
+                        <li><i class="fas fa-times"></i> History storage</li>
+                        <li><i class="fas fa-times"></i> Priority support</li>
+                    </ul>
+                    <a href="/register" class="btn btn-outline">Get Started</a>
+                </div>
+                <div class="pricing-card popular">
+                    <div class="popular-badge">Most Popular</div>
+                    <h3>Pro</h3>
+                    <div class="price">$9.99<span>/month</span></div>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Advanced subnet calculator</li>
+                        <li><i class="fas fa-check"></i> All conversion tools</li>
+                        <li><i class="fas fa-check"></i> Unlimited calculations</li>
+                        <li><i class="fas fa-check"></i> History & analytics</li>
+                        <li><i class="fas fa-check"></i> Priority support</li>
+                        <li><i class="fas fa-check"></i> API access</li>
+                    </ul>
+                    <a href="/register" class="btn btn-primary">Upgrade Now</a>
+                </div>
+                <div class="pricing-card">
+                    <h3>Enterprise</h3>
+                    <div class="price">Custom</div>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Everything in Pro</li>
+                        <li><i class="fas fa-check"></i> Team management</li>
+                        <li><i class="fas fa-check"></i> Dedicated support</li>
+                        <li><i class="fas fa-check"></i> Custom integrations</li>
+                        <li><i class="fas fa-check"></i> SLA guarantee</li>
+                        <li><i class="fas fa-check"></i> On-premise deployment</li>
+                    </ul>
+                    <a href="/contact" class="btn btn-outline">Contact Sales</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="container">
+            <h2>Ready to Master Networking?</h2>
+            <p>Join thousands of professionals who trust Subnetify for their networking needs</p>
+            <a href="/register" class="btn btn-large">Start Free Trial</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <h3>Subnetify</h3>
+                    <p>Empowering network professionals worldwide</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Product</h4>
+                    <a href="#features">Features</a>
+                    <a href="#pricing">Pricing</a>
+                    <a href="/changelog">Changelog</a>
+                    <a href="/api/docs">API</a>
+                </div>
+                <div class="footer-links">
+                    <h4>Company</h4>
+                    <a href="/about">About</a>
+                    <a href="/blog">Blog</a>
+                    <a href="/contact">Contact</a>
+                    <a href="/careers">Careers</a>
+                </div>
+                <div class="footer-links">
+                    <h4>Legal</h4>
+                    <a href="/terms">Terms of Service</a>
+                    <a href="/privacy">Privacy Policy</a>
+                    <a href="/cookies">Cookie Policy</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Subnetify. All rights reserved.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-github"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                    <a href="#"><i class="fab fa-discord"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Navigation scroll effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('landingNav');
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navLinks = document.getElementById('navLinks');
+        
+        mobileMenuBtn?.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                document.querySelectorAll('.tool-preview').forEach(preview => {
+                    preview.classList.remove('active');
+                });
+                document.getElementById(`${btn.dataset.tool}-preview`).classList.add('active');
+            });
+        });
+
+        // Preview functions
+        function previewSubnet() {
+            const ip = document.getElementById('preview-ip').value;
+            const cidr = document.getElementById('preview-cidr').value;
+            const resultsDiv = document.getElementById('preview-results');
+            
+            if (ip && cidr) {
+                const parts = ip.split('.');
+                const mask = [];
+                let remaining = parseInt(cidr);
+                
+                for (let i = 0; i < 4; i++) {
+                    let n = Math.min(8, remaining);
+                    mask.push(256 - Math.pow(2, 8 - n));
+                    remaining -= n;
+                }
+                
+                const network = parts.map((part, i) => parseInt(part) & mask[i]).join('.');
+                
+                resultsDiv.innerHTML = `
+                    <div class="preview-result">
+                        <p><strong>Network:</strong> ${ip}/${cidr}</p>
+                        <p><strong>Subnet Mask:</strong> ${mask.join('.')}</p>
+                        <p><strong>Network Address:</strong> ${network}</p>
+                        <p><a href="/register" style="color: var(--accent-primary);">Sign up to see full results →</a></p>
+                    </div>
+                `;
+            }
+        }
+        
+        function previewConvert() {
+            const value = document.getElementById('preview-value').value;
+            const fromBase = document.getElementById('preview-from').value;
+            const toBase = document.getElementById('preview-to').value;
+            const resultsDiv = document.getElementById('preview-convert-results');
+            
+            if (value) {
+                let decimal = parseInt(value, fromBase === 'decimal' ? 10 : fromBase === 'binary' ? 2 : fromBase === 'hex' ? 16 : 8);
+                if (isNaN(decimal)) decimal = 0;
+                
+                let output = decimal.toString(toBase === 'binary' ? 2 : toBase === 'hex' ? 16 : toBase === 'octal' ? 8 : 10);
+                if (toBase === 'hex') output = output.toUpperCase();
+                
+                resultsDiv.innerHTML = `
+                    <div class="preview-result">
+                        <p><strong>Result:</strong> ${output}</p>
+                        <p><a href="/register" style="color: var(--accent-primary);">Sign up for full conversion features →</a></p>
+                    </div>
+                `;
+            }
+        }
+        
+        // Demo calculator
+        let demoValue = '0';
+        let demoPrevious = null;
+        let demoOperation = null;
+        
+        function updateDemoDisplay() {
+            const display = document.querySelector('.demo-display');
+            if (display) display.textContent = demoValue;
+        }
+        
+        function demoAppend(num) {
+            if (demoValue === '0') {
+                demoValue = num;
+            } else {
+                demoValue += num;
+            }
+            updateDemoDisplay();
+        }
+        
+        function demoOp(op) {
+            if (demoPrevious !== null) {
+                demoCalculate();
+            }
+            demoOperation = op;
+            demoPrevious = parseFloat(demoValue);
+            demoValue = '0';
+        }
+        
+        function demoCalculate() {
+            if (demoPrevious === null || demoOperation === null) return;
+            
+            const current = parseFloat(demoValue);
+            let result;
+            
+            switch(demoOperation) {
+                case '+': result = demoPrevious + current; break;
+                case '-': result = demoPrevious - current; break;
+                case '*': result = demoPrevious * current; break;
+                case '/': result = demoPrevious / current; break;
+                default: return;
+            }
+            
+            demoValue = result.toString();
+            demoPrevious = null;
+            demoOperation = null;
+            updateDemoDisplay();
+        }
+        
+        function demoClear() {
+            demoValue = '0';
+            demoPrevious = null;
+            demoOperation = null;
+            updateDemoDisplay();
+        }
+        
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+        
+        // Animate elements on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+        
+        document.querySelectorAll('.feature-card, .pricing-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'all 0.6s ease-out';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

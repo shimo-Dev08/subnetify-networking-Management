@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Subnetify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .welcome-section {
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.5s ease-out;
+        }
+        .welcome-section h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--accent-primary);
+        }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .quick-tools {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .quick-tools .btn {
+            padding: 1rem;
+            font-size: 1rem;
+        }
+        .activity-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.2s ease;
+            cursor: pointer;
+        }
+        .activity-item:hover {
+            background: var(--bg-tertiary);
+        }
+        .activity-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+        }
+        .activity-icon.subnet { color: #00d4ff; background: rgba(0, 212, 255, 0.1); }
+        .activity-icon.conversion { color: #00c853; background: rgba(0, 200, 83, 0.1); }
+        .activity-icon.calculator { color: #7c4dff; background: rgba(124, 77, 255, 0.1); }
+        .activity-icon i { font-size: 1.5rem; }
+        .activity-details {
+            flex: 1;
+        }
+        .activity-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        .activity-description {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-family: monospace;
+        }
+        .activity-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+        .activity-result {
+            text-align: right;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--bg-tertiary);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+        }
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+        .header-search {
+            display: flex;
+            align-items: center;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            width: 300px;
+        }
+        .header-search i {
+            color: var(--text-muted);
+            margin-right: 0.5rem;
+        }
+        .header-search input {
+            background: none;
+            border: none;
+            outline: none;
+            width: 100%;
+            color: var(--text-primary);
+        }
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+        .toast {
+            background: var(--card-bg);
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            animation: slideInRight 0.3s ease-out;
+            min-width: 250px;
+        }
+        .toast.success { border-left-color: #00c853; }
+        .toast.error { border-left-color: #f44336; }
+        .toast.warning { border-left-color: #ff9800; }
+        .toast-content { display: flex; align-items: center; gap: 0.75rem; }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .loading-placeholder {
+            text-align: center;
+            padding: 2rem;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        canvas {
+            max-width: 100%;
+            height: auto !important;
+        }
+        /* Mobile Bottom Navigation */
+        .mobile-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            display: none;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0.6rem 1rem;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-lg);
+        }
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition);
+            padding: 0.4rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+        }
+        .mobile-nav-item i {
+            font-size: 1.2rem;
+        }
+        .mobile-nav-item:hover {
+            color: var(--accent-primary);
+            background: rgba(0, 212, 255, 0.1);
+        }
+        .mobile-nav-item.active {
+            color: var(--accent-primary);
+            background: rgba(0, 212, 255, 0.15);
+        }
+        @media (max-width: 1024px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+            .header-search { width: 200px; }
+        }
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .header-search { display: none; }
+            .quick-tools { grid-template-columns: 1fr; }
+            .activity-item { flex-direction: column; text-align: center; }
+            .activity-icon { margin: 0 auto 0.5rem; }
+            .activity-result { margin-top: 0.5rem; text-align: center; }
+            .chart-container { height: 250px; }
+            .mobile-bottom-nav { display: flex; }
+            .main-content { padding-bottom: 70px; }
+        }
+        @media (max-width: 480px) {
+            .mobile-nav-item { padding: 0.3rem 0.6rem; font-size: 0.65rem; }
+            .mobile-nav-item i { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="logo">Subnetify</a>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item"><a href="/dashboard" class="nav-link active"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                    <li class="nav-item"><a href="/subnet-calculator" class="nav-link"><i class="fas fa-network-wired"></i><span>Subnet Calculator</span></a></li>
+                    <li class="nav-item"><a href="/converter" class="nav-link"><i class="fas fa-exchange-alt"></i><span>Number Converter</span></a></li>
+                    <li class="nav-item"><a href="/calculator" class="nav-link"><i class="fas fa-calculator"></i><span>Programmer Calc</span></a></li>
+                    <li class="nav-item"><a href="/tools" class="nav-link"><i class="fas fa-tools"></i><span>Networking Tools</span></a></li>
+                    <li class="nav-item"><a href="/history" class="nav-link"><i class="fas fa-history"></i><span>History</span></a></li>
+                    <li class="nav-item"><a href="/profile" class="nav-link"><i class="fas fa-user"></i><span>Profile</span></a></li>
+                    <li class="nav-item"><a href="/settings" class="nav-link"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header with Dynamic User Menu -->
+            <header class="top-header">
+                <button id="sidebarToggle" class="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+                <div class="header-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search tools..." onkeyup="searchTools(event)">
+                </div>
+                <div class="header-actions">
+                    <div class="theme-switch-wrapper">
+                        <label class="theme-switch">
+                            <input type="checkbox" id="themeToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="user-menu">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div class="user-dropdown">
+                            <div class="user-dropdown-header">
+                                <div class="user-dropdown-name" id="userDropdownName">Loading...</div>
+                                <div class="user-dropdown-email" id="userDropdownEmail">Loading...</div>
+                            </div>
+                            <a href="/profile" class="user-dropdown-item">
+                                <i class="fas fa-user"></i>
+                                <span>My Profile</span>
+                            </a>
+                            <a href="/dashboard" class="user-dropdown-item">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span>Dashboard</span>
+                            </a>
+                            <a href="/settings" class="user-dropdown-item">
+                                <i class="fas fa-cog"></i>
+                                <span>Settings</span>
+                            </a>
+                            <a href="/history" class="user-dropdown-item">
+                                <i class="fas fa-history"></i>
+                                <span>History</span>
+                            </a>
+                            <div class="user-dropdown-divider"></div>
+                            <a href="#" id="logoutBtn" class="user-dropdown-item user-dropdown-logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Logout</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="container">
+                <!-- Welcome Section -->
+                <div class="welcome-section">
+                    <h1>Welcome back, <span class="gradient-text" id="userName">User</span>!</h1>
+                    <p>Your networking toolkit is ready. Here's your activity overview.</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card" onclick="window.location.href='/history'">
+                        <div class="stat-icon"><i class="fas fa-calculator"></i></div>
+                        <div class="stat-value" id="totalCalculations">0</div>
+                        <div class="stat-label">Total Calculations</div>
+                    </div>
+                    <div class="stat-card" onclick="window.location.href='/history?filter=saved'">
+                        <div class="stat-icon"><i class="fas fa-save"></i></div>
+                        <div class="stat-value" id="savedItems">0</div>
+                        <div class="stat-label">Saved Items</div>
+                    </div>
+                    <div class="stat-card" onclick="window.location.href='/history?filter=this-week'">
+                        <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                        <div class="stat-value" id="weeklyActivity">0</div>
+                        <div class="stat-label">This Week</div>
+                    </div>
+                    <div class="stat-card" onclick="window.location.href='/tools'">
+                        <div class="stat-icon"><i class="fas fa-star"></i></div>
+                        <div class="stat-value" id="favoriteTools">8</div>
+                        <div class="stat-label">Tools Available</div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid">
+                    <div class="card">
+                        <h3><i class="fas fa-chart-line"></i> Activity Overview (Last 7 Days)</h3>
+                        <div class="chart-container">
+                            <canvas id="activityChart" width="400" height="300"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3><i class="fas fa-chart-pie"></i> Tool Usage Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="toolsChart" width="400" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="card">
+                    <h3><i class="fas fa-clock"></i> Recent Activity</h3>
+                    <div id="recentActivityList" class="activity-list">
+                        <div class="loading-placeholder">
+                            <div class="spinner"></div>
+                            <p>Loading your activity...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Access Tools -->
+                <div class="card">
+                    <h3><i class="fas fa-bolt"></i> Quick Access Tools</h3>
+                    <div class="quick-tools">
+                        <button class="btn btn-outline" onclick="window.location.href='/subnet-calculator'">
+                            <i class="fas fa-network-wired"></i> Subnet Calculator
+                        </button>
+                        <button class="btn btn-outline" onclick="window.location.href='/converter'">
+                            <i class="fas fa-exchange-alt"></i> Number Converter
+                        </button>
+                        <button class="btn btn-outline" onclick="window.location.href='/calculator'">
+                            <i class="fas fa-calculator"></i> Programmer Calc
+                        </button>
+                        <button class="btn btn-outline" onclick="window.location.href='/tools'">
+                            <i class="fas fa-tools"></i> DNS Lookup
+                        </button>
+                        <button class="btn btn-outline" onclick="window.location.href='/history'">
+                            <i class="fas fa-history"></i> View History
+                        </button>
+                        <button class="btn btn-outline" onclick="window.location.href='/profile'">
+                            <i class="fas fa-user"></i> My Profile
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <div class="mobile-bottom-nav">
+        <a href="/dashboard" class="mobile-nav-item active">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>Home</span>
+        </a>
+        <a href="/subnet-calculator" class="mobile-nav-item">
+            <i class="fas fa-network-wired"></i>
+            <span>Subnet</span>
+        </a>
+        <a href="/converter" class="mobile-nav-item">
+            <i class="fas fa-exchange-alt"></i>
+            <span>Convert</span>
+        </a>
+        <a href="/calculator" class="mobile-nav-item">
+            <i class="fas fa-calculator"></i>
+            <span>Calc</span>
+        </a>
+        <a href="/tools" class="mobile-nav-item">
+            <i class="fas fa-tools"></i>
+            <span>Tools</span>
+        </a>
+        <a href="/profile" class="mobile-nav-item">
+            <i class="fas fa-user"></i>
+            <span>Profile</span>
+        </a>
+    </div>
+
+    <script>
+        // Global variables
+        let activityChart = null;
+        let toolsChart = null;
+        let isLoading = false;
+        let chartsInitialized = false;
+
+        // Toast notification function
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) {
+                const newContainer = document.createElement('div');
+                newContainer.id = 'toastContainer';
+                newContainer.className = 'toast-container';
+                document.body.appendChild(newContainer);
+                return showToast(message, type);
+            }
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            let icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+            toast.innerHTML = `<div class="toast-content"><i class="fas ${icon}"></i><span>${message}</span></div>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Check authentication
+        function checkAuth() {
+            const token = localStorage.getItem('subnetify-token');
+            if (!token) {
+                window.location.href = '/login';
+                return false;
+            }
+            return true;
+        }
+
+        // Load user data and update UI dynamically
+        async function loadUserData() {
+            const token = localStorage.getItem('subnetify-token');
+            if (!token) return;
+            
+            try {
+                const response = await fetch('/api/auth/verify', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                if (data.success && data.user) {
+                    // Save to localStorage for quick access
+                    localStorage.setItem('subnetify-user', JSON.stringify(data.user));
+                    
+                    // Update welcome message
+                    const userNameSpan = document.getElementById('userName');
+                    if (userNameSpan) {
+                        userNameSpan.textContent = data.user.full_name || data.user.username;
+                    }
+                    
+                    // Update user dropdown
+                    const userDropdownName = document.getElementById('userDropdownName');
+                    const userDropdownEmail = document.getElementById('userDropdownEmail');
+                    
+                    if (userDropdownName) {
+                        userDropdownName.textContent = data.user.full_name || data.user.username;
+                    }
+                    
+                    if (userDropdownEmail) {
+                        userDropdownEmail.textContent = data.user.email;
+                    }
+                    
+                    // Update avatar
+                    const avatarDiv = document.getElementById('userAvatar');
+                    if (avatarDiv) {
+                        if (data.user.avatar_url) {
+                            avatarDiv.style.backgroundImage = `url(${data.user.avatar_url})`;
+                            avatarDiv.style.backgroundSize = 'cover';
+                            avatarDiv.style.backgroundPosition = 'center';
+                            avatarDiv.textContent = '';
+                        } else {
+                            avatarDiv.textContent = (data.user.username?.[0] || 'U').toUpperCase();
+                        }
+                    }
+                    
+                    console.log('User data loaded:', data.user.username, data.user.email);
+                } else {
+                    // Token invalid, redirect to login
+                    localStorage.removeItem('subnetify-token');
+                    window.location.href = '/login';
+                }
+            } catch (error) {
+                console.error('Failed to load user data:', error);
+                // Try to load from localStorage as fallback
+                loadUserFromLocalStorage();
+            }
+        }
+        
+        // Load from localStorage as fallback
+        function loadUserFromLocalStorage() {
+            const userStr = localStorage.getItem('subnetify-user');
+            if (userStr) {
+                try {
+                    const user = JSON.parse(userStr);
+                    const userNameSpan = document.getElementById('userName');
+                    const userDropdownName = document.getElementById('userDropdownName');
+                    const userDropdownEmail = document.getElementById('userDropdownEmail');
+                    const avatarDiv = document.getElementById('userAvatar');
+                    
+                    if (userNameSpan) userNameSpan.textContent = user.full_name || user.username;
+                    if (userDropdownName) userDropdownName.textContent = user.full_name || user.username;
+                    if (userDropdownEmail) userDropdownEmail.textContent = user.email;
+                    if (avatarDiv) {
+                        if (user.avatar_url) {
+                            avatarDiv.style.backgroundImage = `url(${user.avatar_url})`;
+                            avatarDiv.style.backgroundSize = 'cover';
+                            avatarDiv.textContent = '';
+                        } else {
+                            avatarDiv.textContent = (user.username?.[0] || 'U').toUpperCase();
+                        }
+                    }
+                } catch (e) {
+                    console.error('Failed to parse user from localStorage:', e);
+                }
+            }
+        }
+
+        // Destroy charts properly
+        function destroyCharts() {
+            if (activityChart) {
+                activityChart.destroy();
+                activityChart = null;
+            }
+            if (toolsChart) {
+                toolsChart.destroy();
+                toolsChart = null;
+            }
+        }
+
+        // Load dashboard statistics
+        async function loadDashboardStats() {
+            if (isLoading) return;
+            isLoading = true;
+            
+            const token = localStorage.getItem('subnetify-token');
+            if (!token) {
+                isLoading = false;
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/dashboard/stats', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Update stats
+                    document.getElementById('totalCalculations').textContent = data.stats.totalCalculations || 0;
+                    document.getElementById('savedItems').textContent = data.stats.savedItems || 0;
+                    document.getElementById('weeklyActivity').textContent = data.stats.weeklyActivity || 0;
+                    
+                    // Destroy old charts before creating new ones
+                    destroyCharts();
+                    
+                    // Create new charts
+                    renderActivityChart(data.activityData);
+                    renderToolsChart(data.toolsData);
+                    renderRecentActivity(data.recentActivity);
+                    chartsInitialized = true;
+                } else {
+                    console.error('Dashboard API error:', data.message);
+                    showToast(data.message || 'Failed to load dashboard data', 'error');
+                }
+            } catch (error) {
+                console.error('Failed to load dashboard stats:', error);
+                showToast('Network error: Failed to load dashboard data', 'error');
+            } finally {
+                isLoading = false;
+            }
+        }
+
+        // Render activity chart
+        function renderActivityChart(data) {
+            const canvas = document.getElementById('activityChart');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const labels = data?.labels || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            const values = data?.values || [0, 0, 0, 0, 0, 0, 0];
+            
+            activityChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Calculations',
+                        data: values,
+                        borderColor: '#00d4ff',
+                        backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#00d4ff',
+                        pointBorderColor: '#fff',
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    animation: { duration: 750, easing: 'easeInOutQuart' },
+                    plugins: {
+                        legend: { 
+                            position: 'top',
+                            labels: { 
+                                color: getComputedStyle(document.body).getPropertyValue('--text-primary'),
+                                font: { size: 12 }
+                            } 
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(0,0,0,0.8)',
+                            titleColor: '#fff',
+                            bodyColor: '#ccc'
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            grid: { color: 'rgba(128,128,128,0.1)' },
+                            ticks: { 
+                                stepSize: 1,
+                                color: getComputedStyle(document.body).getPropertyValue('--text-secondary')
+                            }
+                        },
+                        x: { 
+                            grid: { display: false },
+                            ticks: { 
+                                color: getComputedStyle(document.body).getPropertyValue('--text-secondary')
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render tools chart
+        function renderToolsChart(data) {
+            const canvas = document.getElementById('toolsChart');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const labels = data?.labels || ['Subnet Calculator', 'Number Converter', 'Programmer Calculator'];
+            const values = data?.values || [0, 0, 0];
+            
+            const hasData = values.some(v => v > 0);
+            
+            if (!hasData) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text-muted');
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('No data yet. Start using tools!', canvas.width / 2, canvas.height / 2);
+                return;
+            }
+            
+            toolsChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: ['#00d4ff', '#00c853', '#7c4dff'],
+                        borderWidth: 0,
+                        hoverOffset: 10,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    animation: { duration: 750, easing: 'easeInOutQuart' },
+                    plugins: {
+                        legend: { 
+                            position: 'bottom',
+                            labels: { 
+                                color: getComputedStyle(document.body).getPropertyValue('--text-primary'),
+                                font: { size: 11 },
+                                padding: 10
+                            } 
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%',
+                    radius: '90%'
+                }
+            });
+        }
+
+        // Render recent activity
+        function renderRecentActivity(activities) {
+            const container = document.getElementById('recentActivityList');
+            if (!container) return;
+            
+            if (!activities || activities.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h3>No Recent Activity</h3>
+                        <p>Start using the tools to see your activity here</p>
+                        <button class="btn btn-primary" onclick="window.location.href='/subnet-calculator'">
+                            <i class="fas fa-calculator"></i> Start Calculating
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = activities.map(activity => `
+                <div class="activity-item" onclick="window.location.href='/history'">
+                    <div class="activity-icon ${activity.type || 'subnet'}">
+                        <i class="fas fa-${activity.icon || 'network-wired'}"></i>
+                    </div>
+                    <div class="activity-details">
+                        <div class="activity-title">${activity.tool || 'Subnet Calculator'}</div>
+                        <div class="activity-description">${escapeHtml(activity.input || 'Calculation performed')}</div>
+                        <div class="activity-time">
+                            <i class="far fa-calendar-alt"></i> ${new Date(activity.timestamp).toLocaleString()}
+                        </div>
+                    </div>
+                    <div class="activity-result">
+                        <span class="badge">${escapeHtml(activity.result || 'Completed')}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Search tools
+        function searchTools(event) {
+            const searchTerm = event.target.value.toLowerCase();
+            const toolButtons = document.querySelectorAll('.quick-tools .btn');
+            
+            toolButtons.forEach(btn => {
+                const text = btn.textContent.toLowerCase();
+                if (text.includes(searchTerm) || searchTerm === '') {
+                    btn.style.display = 'flex';
+                } else {
+                    btn.style.display = 'none';
+                }
+            });
+        }
+
+        // Logout function
+        async function logout() {
+            const token = localStorage.getItem('subnetify-token');
+            
+            if (token) {
+                try {
+                    await fetch('/api/auth/logout', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                } catch (error) {
+                    console.error('Logout error:', error);
+                }
+            }
+            
+            localStorage.removeItem('subnetify-token');
+            localStorage.removeItem('subnetify-user');
+            showToast('Logged out successfully', 'success');
+            setTimeout(() => {
+                window.location.href = '/login';
+            }, 1000);
+        }
+
+        // Theme initialization
+        function initTheme() {
+            const savedTheme = localStorage.getItem('subnetify-theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                themeToggle.checked = savedTheme === 'dark';
+                themeToggle.addEventListener('change', () => {
+                    const newTheme = themeToggle.checked ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('subnetify-theme', newTheme);
+                    if (chartsInitialized) {
+                        loadDashboardStats();
+                    }
+                });
+            }
+        }
+
+        // Sidebar toggle for mobile
+        function initSidebar() {
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.querySelector('.sidebar');
+            
+            if (sidebarToggle && sidebar) {
+                sidebarToggle.addEventListener('click', () => {
+                    sidebar.classList.toggle('active');
+                });
+            }
+        }
+
+        // Initialize dashboard
+        async function init() {
+            if (!checkAuth()) return;
+            
+            initTheme();
+            initSidebar();
+            await loadUserData();
+            await loadDashboardStats();
+            
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    logout();
+                });
+            }
+        }
+        
+        // Start the dashboard
+        init();
+    </script>
+</body>
+</html>

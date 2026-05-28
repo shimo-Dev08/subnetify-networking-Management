@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Networking Tools | Subnetify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+            gap: 1.5rem;
+        }
+        .tool-card {
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .tool-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+        .tool-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--accent-primary);
+        }
+        .tool-header i { font-size: 1.5rem; color: var(--accent-primary); }
+        .tool-header h3 { margin: 0; font-size: 1.2rem; }
+        .tool-body { display: flex; flex-direction: column; gap: 0.75rem; }
+        .tool-results { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color); }
+        .result-card { background: var(--bg-tertiary); border-radius: 12px; padding: 1rem; margin-top: 1rem; animation: fadeInUp 0.3s ease-out; }
+        .result-card h4 { margin-bottom: 0.75rem; color: var(--accent-primary); }
+        .result-table { width: 100%; }
+        .result-table th, .result-table td { padding: 0.5rem; text-align: left; }
+        .result-table th { background: var(--bg-secondary); font-weight: 600; }
+        .record-type { display: inline-block; padding: 0.2rem 0.6rem; background: var(--accent-primary); color: white; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+        .port-list { display: flex; flex-direction: column; gap: 0.5rem; }
+        .port-item { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem; background: var(--bg-secondary); border-radius: 8px; }
+        .port-number { font-family: monospace; font-weight: bold; font-size: 1rem; }
+        .port-service { color: var(--text-secondary); }
+        .port-status.open { color: #00c853; font-weight: 600; }
+        .ping-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
+        .ping-stat { background: var(--bg-secondary); padding: 0.5rem; border-radius: 6px; text-align: center; }
+        .ping-stat strong { display: block; font-size: 0.7rem; color: var(--text-muted); }
+        .ping-stat span { font-size: 1.1rem; font-weight: 600; color: var(--accent-primary); }
+        .geo-info { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+        .geo-row { padding: 0.6rem; background: var(--bg-secondary); border-radius: 8px; }
+        .geo-row strong { display: block; font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.25rem; }
+        .whois-output { background: var(--bg-secondary); padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.8rem; font-family: monospace; white-space: pre-wrap; max-height: 300px; overflow-y: auto; }
+        .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; }
+        .toast { background: var(--card-bg); border-left: 4px solid var(--accent-primary); border-radius: 8px; padding: 0.8rem 1rem; margin-bottom: 0.5rem; box-shadow: var(--shadow-lg); animation: slideInRight 0.3s ease-out; min-width: 280px; }
+        .toast.success { border-left-color: #00c853; }
+        .toast.error { border-left-color: #f44336; }
+        .toast.warning { border-left-color: #ff9800; }
+        .toast-content { display: flex; align-items: center; gap: 0.75rem; }
+        .toast-content i { font-size: 1.1rem; }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .btn-sm { padding: 0.3rem 0.8rem; font-size: 0.8rem; }
+        .badge { display: inline-block; padding: 0.25rem 0.6rem; background: var(--bg-tertiary); border-radius: 20px; font-size: 0.7rem; font-weight: 500; }
+        .loading-spinner { text-align: center; padding: 1rem; }
+        .loading-spinner i { font-size: 1.5rem; color: var(--accent-primary); animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .copyable { cursor: pointer; transition: all 0.2s; }
+        .copyable:hover { color: var(--accent-primary); text-decoration: underline; }
+        
+        /* Mobile Bottom Navigation */
+        .mobile-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            display: none;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0.6rem 1rem;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s;
+            padding: 0.4rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+        }
+        .mobile-nav-item i { font-size: 1.2rem; }
+        .mobile-nav-item:hover { color: var(--accent-primary); background: rgba(0, 212, 255, 0.1); }
+        .mobile-nav-item.active { color: var(--accent-primary); background: rgba(0, 212, 255, 0.15); }
+        
+        @media (max-width: 768px) {
+            .tools-grid { grid-template-columns: 1fr; }
+            .geo-info { grid-template-columns: 1fr; }
+            .ping-stats { grid-template-columns: 1fr; }
+            .mobile-bottom-nav { display: flex; }
+            .main-content { padding-bottom: 70px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header"><a href="/" class="logo">Subnetify</a></div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item"><a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                    <li class="nav-item"><a href="/subnet-calculator" class="nav-link"><i class="fas fa-network-wired"></i><span>Subnet Calculator</span></a></li>
+                    <li class="nav-item"><a href="/converter" class="nav-link"><i class="fas fa-exchange-alt"></i><span>Number Converter</span></a></li>
+                    <li class="nav-item"><a href="/calculator" class="nav-link"><i class="fas fa-calculator"></i><span>Programmer Calc</span></a></li>
+                    <li class="nav-item"><a href="/tools" class="nav-link active"><i class="fas fa-tools"></i><span>Networking Tools</span></a></li>
+                    <li class="nav-item"><a href="/history" class="nav-link"><i class="fas fa-history"></i><span>History</span></a></li>
+                    <li class="nav-item"><a href="/profile" class="nav-link"><i class="fas fa-user"></i><span>Profile</span></a></li>
+                    <li class="nav-item"><a href="/settings" class="nav-link"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <button id="sidebarToggle" class="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+                <div class="theme-switch-wrapper">
+                    <label class="theme-switch">
+                        <input type="checkbox" id="themeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="user-menu">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="user-dropdown">
+                        <div class="user-dropdown-header">
+                            <div class="user-dropdown-name" id="userDropdownName">Loading...</div>
+                            <div class="user-dropdown-email" id="userDropdownEmail">Loading...</div>
+                        </div>
+                        <a href="/profile" class="user-dropdown-item"><i class="fas fa-user"></i><span>My Profile</span></a>
+                        <a href="/dashboard" class="user-dropdown-item"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+                        <a href="/settings" class="user-dropdown-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+                        <a href="/history" class="user-dropdown-item"><i class="fas fa-history"></i><span>History</span></a>
+                        <div class="user-dropdown-divider"></div>
+                        <a href="#" id="logoutBtn" class="user-dropdown-item user-dropdown-logout"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+                    </div>
+                </div>
+            </header>
+
+            <div class="container">
+                <div class="page-header">
+                    <h1><i class="fas fa-tools"></i> Networking Tools</h1>
+                    <p>Professional network diagnostic and lookup tools for IT professionals</p>
+                </div>
+                
+                <div class="tools-grid">
+                    <!-- DNS Lookup Tool -->
+                    <div class="card tool-card">
+                        <div class="tool-header"><i class="fas fa-server"></i><h3>DNS Lookup</h3></div>
+                        <div class="tool-body">
+                            <input type="text" id="dnsDomain" class="form-control" placeholder="Enter domain name (e.g., google.com)">
+                            <select id="dnsType" class="form-control">
+                                <option value="A">A Record (IPv4 Address)</option>
+                                <option value="AAAA">AAAA Record (IPv6 Address)</option>
+                                <option value="MX">MX Record (Mail Exchange)</option>
+                                <option value="NS">NS Record (Name Server)</option>
+                                <option value="TXT">TXT Record (Text)</option>
+                                <option value="CNAME">CNAME Record (Canonical Name)</option>
+                                <option value="ALL">All Records</option>
+                            </select>
+                            <button class="btn btn-primary" onclick="performDNSLookup()"><i class="fas fa-search"></i> Lookup DNS</button>
+                        </div>
+                        <div id="dnsResults" class="tool-results"></div>
+                    </div>
+
+                    <!-- WHOIS Lookup Tool -->
+                    <div class="card tool-card">
+                        <div class="tool-header"><i class="fas fa-address-card"></i><h3>WHOIS Lookup</h3></div>
+                        <div class="tool-body">
+                            <input type="text" id="whoisDomain" class="form-control" placeholder="Enter domain or IP address">
+                            <button class="btn btn-primary" onclick="performWHOIS()"><i class="fas fa-search"></i> Lookup WHOIS</button>
+                        </div>
+                        <div id="whoisResults" class="tool-results"></div>
+                    </div>
+
+                    <!-- IP Geolocation Tool -->
+                    <div class="card tool-card">
+                        <div class="tool-header"><i class="fas fa-map-marker-alt"></i><h3>IP Geolocation</h3></div>
+                        <div class="tool-body">
+                            <input type="text" id="ipAddressGeo" class="form-control" placeholder="Enter IP address (e.g., 8.8.8.8)">
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button class="btn btn-primary" onclick="performIPGeolocation()"><i class="fas fa-location-dot"></i> Locate IP</button>
+                                <button class="btn btn-outline" onclick="getMyIP()"><i class="fas fa-user"></i> My IP Address</button>
+                            </div>
+                        </div>
+                        <div id="geoResults" class="tool-results"></div>
+                    </div>
+
+                    <!-- Port Scanner Tool -->
+                    <div class="card tool-card">
+                        <div class="tool-header"><i class="fas fa-plug"></i><h3>Port Scanner</h3></div>
+                        <div class="tool-body">
+                            <input type="text" id="scanHost" class="form-control" placeholder="Enter hostname or IP address">
+                            <input type="text" id="scanPorts" class="form-control" placeholder="Ports (e.g., 80,443 or 1-1000)">
+                            <button class="btn btn-primary" onclick="scanPorts()"><i class="fas fa-scan"></i> Scan Ports</button>
+                        </div>
+                        <div id="portResults" class="tool-results"></div>
+                    </div>
+
+                    <!-- MAC Address Lookup Tool -->
+                    <div class="card tool-card">
+                        <div class="tool-header"><i class="fas fa-microchip"></i><h3>MAC Address Lookup</h3></div>
+                        <div class="tool-body">
+                            <input type="text" id="macAddress" class="form-control" placeholder="Enter MAC address (e.g., 00:1A:2B:3C:4D:5E)">
+                            <button class="btn btn-primary" onclick="lookupMAC()"><i class="fas fa-search"></i> Lookup Vendor</button>
+                        </div>
+                        <div id="macResults" class="tool-results"></div>
+                    </div>
+
+                    <!-- Ping Tool -->
+                    <div class="card tool-card">
+                        <div class="tool-header"><i class="fas fa-network-wired"></i><h3>Ping Tool</h3></div>
+                        <div class="tool-body">
+                            <input type="text" id="pingHost" class="form-control" placeholder="Enter hostname or IP address">
+                            <select id="pingCount" class="form-control">
+                                <option value="4">4 packets</option>
+                                <option value="8">8 packets</option>
+                                <option value="16">16 packets</option>
+                                <option value="32">32 packets</option>
+                            </select>
+                            <button class="btn btn-primary" onclick="performPing()"><i class="fas fa-waveform"></i> Start Ping</button>
+                        </div>
+                        <div id="pingResults" class="tool-results"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Mobile Bottom Navigation -->
+    <div class="mobile-bottom-nav">
+        <a href="/dashboard" class="mobile-nav-item"><i class="fas fa-tachometer-alt"></i><span>Home</span></a>
+        <a href="/subnet-calculator" class="mobile-nav-item"><i class="fas fa-network-wired"></i><span>Subnet</span></a>
+        <a href="/converter" class="mobile-nav-item"><i class="fas fa-exchange-alt"></i><span>Convert</span></a>
+        <a href="/calculator" class="mobile-nav-item"><i class="fas fa-calculator"></i><span>Calc</span></a>
+        <a href="/tools" class="mobile-nav-item active"><i class="fas fa-tools"></i><span>Tools</span></a>
+        <a href="/profile" class="mobile-nav-item"><i class="fas fa-user"></i><span>Profile</span></a>
+    </div>
+
+    <script>
+        // Toast notification function
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) {
+                const newContainer = document.createElement('div');
+                newContainer.id = 'toastContainer';
+                newContainer.className = 'toast-container';
+                document.body.appendChild(newContainer);
+                return showToast(message, type);
+            }
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            let icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+            toast.innerHTML = `<div class="toast-content"><i class="fas ${icon}"></i><span>${message}</span></div>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Copy to clipboard
+        function copyToClipboard(text) { 
+            navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!', 'success')).catch(() => showToast('Failed to copy', 'error')); 
+        }
+
+        // Show loading state
+        function showLoading(elementId) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.innerHTML = '<div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+            }
+        }
+
+        // DNS Lookup
+        async function performDNSLookup() {
+            const domain = document.getElementById('dnsDomain').value;
+            const type = document.getElementById('dnsType').value;
+            if (!domain) { showToast('Please enter a domain name', 'warning'); return; }
+            
+            showLoading('dnsResults');
+            showToast('Looking up DNS records...', 'info');
+            
+            try {
+                const response = await fetch(`/api/tools/dns-lookup?domain=${encodeURIComponent(domain)}&type=${type}`);
+                const data = await response.json();
+                if (data.success && data.result.records.length > 0) {
+                    document.getElementById('dnsResults').innerHTML = `
+                        <div class="result-card">
+                            <h4><i class="fas fa-database"></i> DNS Records for ${data.result.domain}</h4>
+                            <div class="table-responsive">
+                                <table class="result-table">
+                                    <thead><tr><th>Type</th><th>Value</th><th>TTL</th></tr></thead>
+                                    <tbody>
+                                        ${data.result.records.map(r => `
+                                            <tr>
+                                                <td><span class="record-type">${r.type}</span></td>
+                                                <td class="copyable" onclick="copyToClipboard('${r.value.replace(/'/g, "\\'")}')">${r.value}</td>
+                                                <td>${r.ttl || 'N/A'}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>`;
+                    showToast(`Found ${data.result.records.length} DNS records`, 'success');
+                } else {
+                    document.getElementById('dnsResults').innerHTML = `<div class="result-card"><p class="text-muted">No DNS records found for ${domain}</p></div>`;
+                    showToast('No DNS records found', 'warning');
+                }
+            } catch (error) { 
+                showToast('DNS lookup failed: ' + error.message, 'error');
+                document.getElementById('dnsResults').innerHTML = `<div class="result-card error-state">Error: DNS lookup failed</div>`;
+            }
+        }
+
+        // WHOIS Lookup
+        async function performWHOIS() {
+            const domain = document.getElementById('whoisDomain').value;
+            if (!domain) { showToast('Please enter a domain or IP address', 'warning'); return; }
+            
+            showLoading('whoisResults');
+            showToast('Looking up WHOIS information...', 'info');
+            
+            try {
+                const response = await fetch(`/api/tools/whois?query=${encodeURIComponent(domain)}`);
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('whoisResults').innerHTML = `
+                        <div class="result-card">
+                            <h4><i class="fas fa-address-card"></i> WHOIS Information for ${domain}</h4>
+                            <pre class="whois-output copyable" onclick="copyToClipboard(this.innerText)">${data.result.raw || JSON.stringify(data.result, null, 2)}</pre>
+                        </div>`;
+                    showToast('WHOIS lookup completed', 'success');
+                } else {
+                    showToast(data.message || 'WHOIS lookup failed', 'error');
+                }
+            } catch (error) { 
+                showToast('WHOIS lookup failed', 'error');
+            }
+        }
+
+        // IP Geolocation
+        async function performIPGeolocation() {
+            let ip = document.getElementById('ipAddressGeo').value;
+            if (!ip) { showToast('Please enter an IP address', 'warning'); return; }
+            
+            showLoading('geoResults');
+            showToast('Looking up geolocation...', 'info');
+            
+            try {
+                const response = await fetch(`/api/tools/ip-geolocation?ip=${encodeURIComponent(ip)}`);
+                const data = await response.json();
+                if (data.success) {
+                    const r = data.result;
+                    document.getElementById('geoResults').innerHTML = `
+                        <div class="result-card">
+                            <h4><i class="fas fa-map-marker-alt"></i> Geolocation for ${r.ip}</h4>
+                            <div class="geo-info">
+                                <div class="geo-row"><strong>IP Address</strong><span class="copyable" onclick="copyToClipboard('${r.ip}')">${r.ip}</span></div>
+                                <div class="geo-row"><strong>Country</strong>${r.country_name} ${r.country_code ? `(${r.country_code})` : ''}</div>
+                                <div class="geo-row"><strong>City</strong>${r.city || 'N/A'}</div>
+                                <div class="geo-row"><strong>Region/State</strong>${r.region || 'N/A'}</div>
+                                <div class="geo-row"><strong>Postal Code</strong>${r.postal || 'N/A'}</div>
+                                <div class="geo-row"><strong>Coordinates</strong>${r.latitude ? `${r.latitude}, ${r.longitude}` : 'N/A'}</div>
+                                <div class="geo-row"><strong>ISP</strong>${r.isp || 'N/A'}</div>
+                                <div class="geo-row"><strong>Organization</strong>${r.org || 'N/A'}</div>
+                                <div class="geo-row"><strong>Time Zone</strong>${r.timezone || 'N/A'}</div>
+                                <div class="geo-row"><strong>AS Number</strong>${r.as || 'N/A'}</div>
+                            </div>
+                        </div>`;
+                    showToast('Geolocation completed', 'success');
+                } else {
+                    showToast(data.message || 'IP not found', 'error');
+                }
+            } catch (error) { 
+                showToast('Geolocation failed', 'error');
+            }
+        }
+
+        // Get My IP
+        async function getMyIP() {
+            showToast('Fetching your IP address...', 'info');
+            try {
+                const response = await fetch('/api/tools/my-ip');
+                const data = await response.json();
+                if (data.success) { 
+                    document.getElementById('ipAddressGeo').value = data.ip; 
+                    performIPGeolocation();
+                }
+            } catch (error) { 
+                showToast('Failed to get your IP address', 'error'); 
+            }
+        }
+
+        // Port Scanner
+        async function scanPorts() {
+            const host = document.getElementById('scanHost').value;
+            const ports = document.getElementById('scanPorts').value;
+            if (!host || !ports) { showToast('Please enter host and ports', 'warning'); return; }
+            
+            showLoading('portResults');
+            showToast('Scanning ports... this may take a moment', 'info');
+            
+            try {
+                const response = await fetch('/api/tools/port-scan', { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify({ host, ports }) 
+                });
+                const data = await response.json();
+                if (data.success && data.result.open_ports) {
+                    if (data.result.open_ports.length === 0) {
+                        document.getElementById('portResults').innerHTML = `<div class="result-card"><p><i class="fas fa-shield-alt"></i> No open ports found on ${host}</p></div>`;
+                    } else {
+                        document.getElementById('portResults').innerHTML = `
+                            <div class="result-card">
+                                <h4><i class="fas fa-plug"></i> Open Ports on ${host}</h4>
+                                <div class="port-list">
+                                    ${data.result.open_ports.map(p => `
+                                        <div class="port-item">
+                                            <span class="port-number">${p.port}</span>
+                                            <span class="port-service">${p.service}</span>
+                                            <span class="port-status open"><i class="fas fa-check-circle"></i> Open</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                <p class="text-muted" style="margin-top: 0.5rem;">Scanned ${data.result.total_scanned} ports</p>
+                            </div>`;
+                    }
+                    showToast(`Found ${data.result.open_ports.length} open ports`, 'success');
+                } else {
+                    showToast(data.message || 'Port scan failed', 'error');
+                }
+            } catch (error) { 
+                showToast('Port scan failed', 'error');
+            }
+        }
+
+        // MAC Address Lookup
+        async function lookupMAC() {
+            const mac = document.getElementById('macAddress').value;
+            if (!mac) { showToast('Please enter a MAC address', 'warning'); return; }
+            
+            showLoading('macResults');
+            showToast('Looking up MAC vendor...', 'info');
+            
+            try {
+                const response = await fetch(`/api/tools/mac-lookup?mac=${encodeURIComponent(mac)}`);
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('macResults').innerHTML = `
+                        <div class="result-card">
+                            <h4><i class="fas fa-microchip"></i> MAC Address Information</h4>
+                            <div class="geo-info">
+                                <div class="geo-row"><strong>MAC Address</strong><span class="copyable" onclick="copyToClipboard('${data.result.mac}')">${data.result.mac}</span></div>
+                                <div class="geo-row"><strong>Vendor / Manufacturer</strong>${data.result.vendor}</div>
+                                <div class="geo-row"><strong>Company</strong>${data.result.company}</div>
+                                <div class="geo-row"><strong>Prefix (OUI)</strong>${data.result.prefix}</div>
+                                <div class="geo-row"><strong>Valid Format</strong>${data.result.isValid ? 'Yes ✓' : 'No ✗'}</div>
+                            </div>
+                        </div>`;
+                    showToast(`Vendor: ${data.result.vendor}`, 'success');
+                } else {
+                    showToast(data.message || 'MAC address not found', 'error');
+                }
+            } catch (error) { 
+                showToast('MAC lookup failed', 'error');
+            }
+        }
+
+        // Ping Tool
+        async function performPing() {
+            const host = document.getElementById('pingHost').value;
+            const count = document.getElementById('pingCount').value;
+            if (!host) { showToast('Please enter a hostname or IP address', 'warning'); return; }
+            
+            showLoading('pingResults');
+            showToast(`Pinging ${host}...`, 'info');
+            
+            try {
+                const response = await fetch(`/api/tools/ping?host=${encodeURIComponent(host)}&count=${count}`);
+                const data = await response.json();
+                if (data.success) {
+                    const r = data.result;
+                    document.getElementById('pingResults').innerHTML = `
+                        <div class="result-card">
+                            <h4><i class="fas fa-chart-line"></i> Ping Results for ${r.host}</h4>
+                            <div class="ping-stats">
+                                <div class="ping-stat"><strong>Sent</strong><span>${r.sent}</span></div>
+                                <div class="ping-stat"><strong>Received</strong><span>${r.received}</span></div>
+                                <div class="ping-stat"><strong>Packet Loss</strong><span>${r.loss}%</span></div>
+                                <div class="ping-stat"><strong>Total Time</strong><span>${r.total_time}ms</span></div>
+                                <div class="ping-stat"><strong>Minimum</strong><span>${r.min_time}ms</span></div>
+                                <div class="ping-stat"><strong>Maximum</strong><span>${r.max_time}ms</span></div>
+                                <div class="ping-stat"><strong>Average</strong><span>${r.avg_time}ms</span></div>
+                            </div>
+                            <div class="ping-details">
+                                ${r.details.map(d => `<div class="ping-detail">${d}</div>`).join('')}
+                            </div>
+                        </div>`;
+                    showToast(`Ping completed: ${r.received}/${r.sent} packets received`, r.loss < 20 ? 'success' : 'warning');
+                } else {
+                    showToast(data.message || 'Ping failed', 'error');
+                }
+            } catch (error) { 
+                showToast('Ping failed', 'error');
+            }
+        }
+
+        // Theme initialization
+        function initTheme() {
+            const savedTheme = localStorage.getItem('subnetify-theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const toggle = document.getElementById('themeToggle');
+            if (toggle) { 
+                toggle.checked = savedTheme === 'dark'; 
+                toggle.addEventListener('change', () => { 
+                    const newTheme = toggle.checked ? 'dark' : 'light'; 
+                    document.documentElement.setAttribute('data-theme', newTheme); 
+                    localStorage.setItem('subnetify-theme', newTheme); 
+                }); 
+            }
+        }
+
+        // Load user data
+        async function loadUser() {
+            const token = localStorage.getItem('subnetify-token');
+            if (!token) { window.location.href = '/login'; return; }
+            try {
+                const response = await fetch('/api/auth/verify', { headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await response.json();
+                if (data.success && data.user) {
+                    const avatar = document.getElementById('userAvatar');
+                    const dropdownName = document.getElementById('userDropdownName');
+                    const dropdownEmail = document.getElementById('userDropdownEmail');
+                    
+                    if (dropdownName) dropdownName.textContent = data.user.full_name || data.user.username;
+                    if (dropdownEmail) dropdownEmail.textContent = data.user.email;
+                    
+                    if (avatar) { 
+                        if (data.user.avatar_url) { 
+                            avatar.style.backgroundImage = `url(${data.user.avatar_url})`; 
+                            avatar.style.backgroundSize = 'cover'; 
+                            avatar.textContent = ''; 
+                        } else { 
+                            avatar.textContent = (data.user.username?.[0] || 'U').toUpperCase(); 
+                        } 
+                    }
+                } else { 
+                    localStorage.removeItem('subnetify-token'); 
+                    window.location.href = '/login'; 
+                }
+            } catch (error) { console.error(error); }
+        }
+
+        // Sidebar toggle
+        function initSidebar() { 
+            const toggle = document.getElementById('sidebarToggle'); 
+            const sidebar = document.querySelector('.sidebar'); 
+            if (toggle && sidebar) toggle.addEventListener('click', () => sidebar.classList.toggle('active')); 
+        }
+        
+        // Logout
+        function initLogout() { 
+            const btn = document.getElementById('logoutBtn'); 
+            if (btn) btn.addEventListener('click', async (e) => { 
+                e.preventDefault(); 
+                const token = localStorage.getItem('subnetify-token'); 
+                if (token) await fetch('/api/auth/logout', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } }).catch(console.error); 
+                localStorage.clear(); 
+                window.location.href = '/login'; 
+            }); 
+        }
+
+        // Initialize all
+        initTheme(); 
+        initSidebar(); 
+        initLogout(); 
+        loadUser();
+    </script>
+</body>
+</html>

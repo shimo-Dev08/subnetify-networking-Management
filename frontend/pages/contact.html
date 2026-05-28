@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | Subnetify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        /* Contact Page Styles */
+        .contact-wrapper {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 2rem;
+        }
+        
+        /* Contact Info Card */
+        .contact-info-card {
+            background: linear-gradient(135deg, var(--card-bg), var(--bg-secondary));
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .contact-info-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+        }
+        
+        .info-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .info-header i {
+            font-size: 3rem;
+            color: var(--accent-primary);
+            margin-bottom: 1rem;
+        }
+        
+        .info-header h2 {
+            margin-bottom: 0.5rem;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+        
+        .info-item:hover {
+            transform: translateX(5px);
+            background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+        }
+        
+        .info-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .info-icon i {
+            font-size: 1.2rem;
+            color: white;
+        }
+        
+        .info-content h4 {
+            margin-bottom: 0.25rem;
+            font-size: 1rem;
+        }
+        
+        .info-content p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin: 0;
+        }
+        
+        .info-content a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .info-content a:hover {
+            color: var(--accent-primary);
+        }
+        
+        /* Social Links */
+        .social-links-section {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .social-links-section h4 {
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+        
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-tertiary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+        
+        .social-icon:hover {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            transform: translateY(-3px);
+        }
+        
+        /* Contact Form */
+        .contact-form-card {
+            position: relative;
+        }
+        
+        .form-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--accent-primary);
+        }
+        
+        .form-header h3 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .form-label .required {
+            color: #f44336;
+            margin-left: 0.25rem;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            font-size: 1rem;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+        }
+        
+        .form-control.error {
+            border-color: #f44336;
+        }
+        
+        textarea.form-control {
+            resize: vertical;
+            min-height: 120px;
+        }
+        
+        select.form-control {
+            cursor: pointer;
+        }
+        
+        .error-message {
+            color: #f44336;
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        /* FAQ Section */
+        .faq-section {
+            margin-top: 2rem;
+        }
+        
+        .faq-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .faq-item {
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .faq-item:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+        }
+        
+        .faq-question {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+        
+        .faq-question i {
+            color: var(--accent-primary);
+            transition: transform 0.3s;
+        }
+        
+        .faq-item.active .faq-question i {
+            transform: rotate(180deg);
+        }
+        
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        
+        .faq-item.active .faq-answer {
+            max-height: 200px;
+            margin-top: 0.75rem;
+        }
+        
+        /* Success Message */
+        .success-message {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(0, 200, 83, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 200, 83, 0.3);
+        }
+        
+        .success-message i {
+            font-size: 3rem;
+            color: #00c853;
+            margin-bottom: 1rem;
+        }
+        
+        /* Toast Container */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+        
+        .toast {
+            background: var(--card-bg);
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            animation: slideInRight 0.3s ease-out;
+            min-width: 300px;
+        }
+        
+        .toast.success { border-left-color: #00c853; }
+        .toast.error { border-left-color: #f44336; }
+        .toast.warning { border-left-color: #ff9800; }
+        
+        .toast-content {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* Mobile Bottom Navigation */
+        .mobile-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            display: none;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0.6rem 1rem;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s;
+            padding: 0.4rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+        }
+        
+        .mobile-nav-item i { font-size: 1.2rem; }
+        .mobile-nav-item:hover { color: var(--accent-primary); background: rgba(0, 212, 255, 0.1); }
+        .mobile-nav-item.active { color: var(--accent-primary); background: rgba(0, 212, 255, 0.15); }
+        
+        /* Responsive */
+        @media (max-width: 968px) {
+            .contact-wrapper {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .faq-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-bottom-nav { display: flex; }
+            .main-content { padding-bottom: 70px; }
+        }
+        
+        /* Loading Spinner */
+        .btn-loading {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        
+        .btn-loading i {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header"><a href="/" class="logo">Subnetify</a></div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item"><a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                    <li class="nav-item"><a href="/subnet-calculator" class="nav-link"><i class="fas fa-network-wired"></i><span>Subnet Calculator</span></a></li>
+                    <li class="nav-item"><a href="/converter" class="nav-link"><i class="fas fa-exchange-alt"></i><span>Number Converter</span></a></li>
+                    <li class="nav-item"><a href="/calculator" class="nav-link"><i class="fas fa-calculator"></i><span>Programmer Calc</span></a></li>
+                    <li class="nav-item"><a href="/tools" class="nav-link"><i class="fas fa-tools"></i><span>Networking Tools</span></a></li>
+                    <li class="nav-item"><a href="/history" class="nav-link"><i class="fas fa-history"></i><span>History</span></a></li>
+                    <li class="nav-item"><a href="/profile" class="nav-link"><i class="fas fa-user"></i><span>Profile</span></a></li>
+                    <li class="nav-item"><a href="/settings" class="nav-link"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+                    <li class="nav-item"><a href="/contact" class="nav-link active"><i class="fas fa-envelope"></i><span>Contact</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <button id="sidebarToggle" class="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+                <div class="theme-switch-wrapper">
+                    <label class="theme-switch"><input type="checkbox" id="themeToggle"><span class="slider"></span></label>
+                </div>
+                <div class="user-menu">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="user-dropdown">
+                        <div class="user-dropdown-header">
+                            <div class="user-dropdown-name" id="userDropdownName">Loading...</div>
+                            <div class="user-dropdown-email" id="userDropdownEmail">Loading...</div>
+                        </div>
+                        <a href="/profile" class="user-dropdown-item"><i class="fas fa-user"></i><span>My Profile</span></a>
+                        <a href="/dashboard" class="user-dropdown-item"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+                        <a href="/settings" class="user-dropdown-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+                        <a href="/history" class="user-dropdown-item"><i class="fas fa-history"></i><span>History</span></a>
+                        <div class="user-dropdown-divider"></div>
+                        <a href="#" id="logoutBtn" class="user-dropdown-item user-dropdown-logout"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+                    </div>
+                </div>
+            </header>
+
+            <div class="container">
+                <div class="page-header">
+                    <h1><i class="fas fa-envelope"></i> Contact Us</h1>
+                    <p>Get in touch with our support team</p>
+                </div>
+                
+                <div class="contact-wrapper">
+                    <!-- Contact Info Sidebar -->
+                    <div class="card contact-info-card">
+                        <div class="info-header">
+                            <i class="fas fa-headset"></i>
+                            <h2>We're Here to Help</h2>
+                            <p>Reach out to us anytime</p>
+                        </div>
+                        
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fas fa-envelope"></i></div>
+                            <div class="info-content">
+                                <h4>Email Us</h4>
+                                <p><a href="mailto:support@subnetify.com">support@subnetify.com</a></p>
+                                <p><a href="mailto:sales@subnetify.com">sales@subnetify.com</a></p>
+                            </div>
+                        </div>
+                        
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fas fa-phone-alt"></i></div>
+                            <div class="info-content">
+                                <h4>Call Us</h4>
+                                <p><a href="tel:+1234567890">+1 (234) 567-890</a></p>
+                                <p>Mon-Fri, 9AM - 6PM EST</p>
+                            </div>
+                        </div>
+                        
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fas fa-map-marker-alt"></i></div>
+                            <div class="info-content">
+                                <h4>Visit Us</h4>
+                                <p>123 Tech Street<br>Silicon Valley, CA 94043</p>
+                            </div>
+                        </div>
+                        
+                        <div class="social-links-section">
+                            <h4>Follow Us</h4>
+                            <div class="social-icons">
+                                <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                                <a href="#" class="social-icon"><i class="fab fa-github"></i></a>
+                                <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                                <a href="#" class="social-icon"><i class="fab fa-discord"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Contact Form -->
+                    <div class="card contact-form-card">
+                        <div class="form-header">
+                            <h3><i class="fas fa-paper-plane"></i> Send Us a Message</h3>
+                        </div>
+                        
+                        <div id="contactFormContainer">
+                            <form id="contactForm">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">Full Name <span class="required">*</span></label>
+                                        <input type="text" id="contactName" class="form-control" placeholder="John Doe">
+                                        <div class="error-message" id="nameError">Please enter your name</div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Email Address <span class="required">*</span></label>
+                                        <input type="email" id="contactEmail" class="form-control" placeholder="john@example.com">
+                                        <div class="error-message" id="emailError">Please enter a valid email address</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">Subject <span class="required">*</span></label>
+                                        <select id="contactSubject" class="form-control">
+                                            <option value="">Select a subject</option>
+                                            <option value="general">General Inquiry</option>
+                                            <option value="support">Technical Support</option>
+                                            <option value="billing">Billing Question</option>
+                                            <option value="feature">Feature Request</option>
+                                            <option value="bug">Bug Report</option>
+                                            <option value="partnership">Partnership</option>
+                                        </select>
+                                        <div class="error-message" id="subjectError">Please select a subject</div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Priority</label>
+                                        <select id="contactPriority" class="form-control">
+                                            <option value="low">Low</option>
+                                            <option value="normal" selected>Normal</option>
+                                            <option value="high">High</option>
+                                            <option value="urgent">Urgent</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Message <span class="required">*</span></label>
+                                    <textarea id="contactMessage" class="form-control" placeholder="Please describe your issue or question in detail..."></textarea>
+                                    <div class="error-message" id="messageError">Please enter your message</div>
+                                </div>
+                                
+                                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                                    <button type="reset" class="btn btn-outline" onclick="resetForm()">
+                                        <i class="fas fa-undo-alt"></i> Reset
+                                    </button>
+                                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                                        <i class="fas fa-paper-plane"></i> Send Message
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- FAQ Section -->
+                <div class="card faq-section">
+                    <h3><i class="fas fa-question-circle"></i> Frequently Asked Questions</h3>
+                    <div class="faq-grid">
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <span>How do I reset my password?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                Click on "Forgot Password" on the login page. Enter your email address and we'll send you a password reset link.
+                            </div>
+                        </div>
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <span>How can I export my calculation history?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                Go to Settings → Data Management and click "Export Data". Your data will be downloaded as a JSON file.
+                            </div>
+                        </div>
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <span>Is my data secure?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                Yes, we use industry-standard encryption and security practices to protect your data. All connections are HTTPS encrypted.
+                            </div>
+                        </div>
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <span>How do I delete my account?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                Go to Settings → Data Management and click "Delete Account". You'll need to confirm your password to proceed.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Mobile Bottom Navigation -->
+    <div class="mobile-bottom-nav">
+        <a href="/dashboard" class="mobile-nav-item"><i class="fas fa-tachometer-alt"></i><span>Home</span></a>
+        <a href="/subnet-calculator" class="mobile-nav-item"><i class="fas fa-network-wired"></i><span>Subnet</span></a>
+        <a href="/converter" class="mobile-nav-item"><i class="fas fa-exchange-alt"></i><span>Convert</span></a>
+        <a href="/calculator" class="mobile-nav-item"><i class="fas fa-calculator"></i><span>Calc</span></a>
+        <a href="/tools" class="mobile-nav-item"><i class="fas fa-tools"></i><span>Tools</span></a>
+        <a href="/profile" class="mobile-nav-item"><i class="fas fa-user"></i><span>Profile</span></a>
+        <a href="/contact" class="mobile-nav-item active"><i class="fas fa-envelope"></i><span>Contact</span></a>
+    </div>
+
+    <script>
+        // Toast notification
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) {
+                const newContainer = document.createElement('div');
+                newContainer.id = 'toastContainer';
+                newContainer.className = 'toast-container';
+                document.body.appendChild(newContainer);
+                return showToast(message, type);
+            }
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            let icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+            toast.innerHTML = `<div class="toast-content"><i class="fas ${icon}"></i><span>${message}</span></div>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+        
+        // FAQ accordion
+        document.querySelectorAll('.faq-item').forEach(item => {
+            item.addEventListener('click', () => {
+                item.classList.toggle('active');
+            });
+        });
+        
+        // Form validation
+        function validateForm() {
+            let isValid = true;
+            
+            // Name validation
+            const name = document.getElementById('contactName').value.trim();
+            if (!name) {
+                document.getElementById('nameError').classList.add('show');
+                document.getElementById('contactName').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('nameError').classList.remove('show');
+                document.getElementById('contactName').classList.remove('error');
+            }
+            
+            // Email validation
+            const email = document.getElementById('contactEmail').value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!email || !emailRegex.test(email)) {
+                document.getElementById('emailError').classList.add('show');
+                document.getElementById('contactEmail').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('emailError').classList.remove('show');
+                document.getElementById('contactEmail').classList.remove('error');
+            }
+            
+            // Subject validation
+            const subject = document.getElementById('contactSubject').value;
+            if (!subject) {
+                document.getElementById('subjectError').classList.add('show');
+                document.getElementById('contactSubject').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('subjectError').classList.remove('show');
+                document.getElementById('contactSubject').classList.remove('error');
+            }
+            
+            // Message validation
+            const message = document.getElementById('contactMessage').value.trim();
+            if (!message) {
+                document.getElementById('messageError').classList.add('show');
+                document.getElementById('contactMessage').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('messageError').classList.remove('show');
+                document.getElementById('contactMessage').classList.remove('error');
+            }
+            
+            return isValid;
+        }
+        
+        // Clear errors on input
+        document.getElementById('contactName')?.addEventListener('input', () => {
+            document.getElementById('nameError').classList.remove('show');
+            document.getElementById('contactName').classList.remove('error');
+        });
+        
+        document.getElementById('contactEmail')?.addEventListener('input', () => {
+            document.getElementById('emailError').classList.remove('show');
+            document.getElementById('contactEmail').classList.remove('error');
+        });
+        
+        document.getElementById('contactSubject')?.addEventListener('change', () => {
+            document.getElementById('subjectError').classList.remove('show');
+            document.getElementById('contactSubject').classList.remove('error');
+        });
+        
+        document.getElementById('contactMessage')?.addEventListener('input', () => {
+            document.getElementById('messageError').classList.remove('show');
+            document.getElementById('contactMessage').classList.remove('error');
+        });
+        
+        // Reset form
+        function resetForm() {
+            document.getElementById('contactForm').reset();
+            document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+            document.querySelectorAll('.form-control').forEach(el => el.classList.remove('error'));
+            showToast('Form has been reset', 'info');
+        }
+        
+        // Submit form
+        document.getElementById('contactForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!validateForm()) {
+                showToast('Please fix the errors in the form', 'error');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.classList.add('btn-loading');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            
+            const formData = {
+                name: document.getElementById('contactName').value.trim(),
+                email: document.getElementById('contactEmail').value.trim(),
+                subject: document.getElementById('contactSubject').value,
+                priority: document.getElementById('contactPriority').value,
+                message: document.getElementById('contactMessage').value.trim()
+            };
+            
+            try {
+                const response = await fetch('/api/contact/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('Message sent successfully! We\'ll get back to you soon.', 'success');
+                    document.getElementById('contactForm').reset();
+                } else {
+                    showToast(data.message || 'Failed to send message. Please try again.', 'error');
+                }
+            } catch (error) {
+                console.error('Contact form error:', error);
+                showToast('Network error. Please check your connection and try again.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('btn-loading');
+                submitBtn.innerHTML = originalText;
+            }
+        });
+        
+        // Load user data for header
+        async function loadUserData() {
+            const token = localStorage.getItem('subnetify-token');
+            if (!token) {
+                window.location.href = '/login';
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/auth/verify', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                if (data.success && data.user) {
+                    localStorage.setItem('subnetify-user', JSON.stringify(data.user));
+                    
+                    const userDropdownName = document.getElementById('userDropdownName');
+                    const userDropdownEmail = document.getElementById('userDropdownEmail');
+                    const userAvatar = document.getElementById('userAvatar');
+                    
+                    if (userDropdownName) userDropdownName.textContent = data.user.full_name || data.user.username;
+                    if (userDropdownEmail) userDropdownEmail.textContent = data.user.email;
+                    
+                    if (userAvatar) {
+                        if (data.user.avatar_url) {
+                            userAvatar.style.backgroundImage = `url(${data.user.avatar_url})`;
+                            userAvatar.style.backgroundSize = 'cover';
+                            userAvatar.style.backgroundPosition = 'center';
+                            userAvatar.textContent = '';
+                        } else {
+                            userAvatar.textContent = (data.user.username?.[0] || 'U').toUpperCase();
+                        }
+                    }
+                    
+                    // Pre-fill form with user data if available
+                    if (data.user.full_name) {
+                        document.getElementById('contactName').value = data.user.full_name;
+                    }
+                    if (data.user.email) {
+                        document.getElementById('contactEmail').value = data.user.email;
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load user data:', error);
+                // Try localStorage fallback
+                const userStr = localStorage.getItem('subnetify-user');
+                if (userStr) {
+                    try {
+                        const user = JSON.parse(userStr);
+                        if (user.full_name) document.getElementById('contactName').value = user.full_name;
+                        if (user.email) document.getElementById('contactEmail').value = user.email;
+                    } catch(e) {}
+                }
+            }
+        }
+        
+        // Theme initialization
+        function initTheme() {
+            const savedTheme = localStorage.getItem('subnetify-theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                themeToggle.checked = savedTheme === 'dark';
+                themeToggle.addEventListener('change', () => {
+                    const newTheme = themeToggle.checked ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('subnetify-theme', newTheme);
+                });
+            }
+        }
+        
+        // Sidebar toggle
+        function initSidebar() {
+            const toggle = document.getElementById('sidebarToggle');
+            const sidebar = document.querySelector('.sidebar');
+            if (toggle && sidebar) {
+                toggle.addEventListener('click', () => sidebar.classList.toggle('active'));
+            }
+        }
+        
+        // Logout
+        function initLogout() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    const token = localStorage.getItem('subnetify-token');
+                    if (token) {
+                        await fetch('/api/auth/logout', { 
+                            method: 'POST', 
+                            headers: { 'Authorization': `Bearer ${token}` } 
+                        }).catch(console.error);
+                    }
+                    localStorage.clear();
+                    showToast('Logged out successfully', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 1000);
+                });
+            }
+        }
+        
+        // Initialize
+        initTheme();
+        initSidebar();
+        initLogout();
+        loadUserData();
+    </script>
+</body>
+</html>

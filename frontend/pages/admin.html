@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Subnetify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">[Same sidebar with admin links]</aside>
+        
+        <main class="main-content">
+            <header class="top-header">[Same header]</header>
+            
+            <div class="container">
+                <div class="page-header">
+                    <h1><i class="fas fa-shield-alt"></i> Admin Dashboard</h1>
+                    <p>System management and analytics</p>
+                </div>
+                
+                <!-- System Stats -->
+                <div class="stats-grid grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        <div class="stat-value" id="totalUsers">0</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                        <div class="stat-value" id="activeUsers">0</div>
+                        <div class="stat-label">Active Today</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-calculator"></i></div>
+                        <div class="stat-value" id="totalCalculations">0</div>
+                        <div class="stat-label">Total Calculations</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-server"></i></div>
+                        <div class="stat-value" id="serverUptime">0</div>
+                        <div class="stat-label">Uptime (Days)</div>
+                    </div>
+                </div>
+                
+                <!-- Charts -->
+                <div class="grid">
+                    <div class="card">
+                        <h3>User Growth</h3>
+                        <canvas id="userGrowthChart" height="300"></canvas>
+                    </div>
+                    <div class="card">
+                        <h3>Tool Usage</h3>
+                        <canvas id="toolUsageChart" height="300"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Tabs -->
+                <div class="admin-tabs">
+                    <button class="tab-btn active" onclick="switchTab('users')">User Management</button>
+                    <button class="tab-btn" onclick="switchTab('logs')">System Logs</button>
+                    <button class="tab-btn" onclick="switchTab('settings')">System Settings</button>
+                    <button class="tab-btn" onclick="switchTab('analytics')">Analytics</button>
+                </div>
+                
+                <!-- Users Tab -->
+                <div id="usersTab" class="tab-content active">
+                    <div class="card">
+                        <div class="table-header">
+                            <input type="text" id="userSearch" placeholder="Search users..." class="form-control" oninput="loadUsers()">
+                            <button class="btn btn-primary" onclick="showAddUserModal()">
+                                <i class="fas fa-plus"></i> Add User
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr>
+                                </thead>
+                                <tbody id="usersTableBody"></tbody>
+                            </table>
+                        </div>
+                        <div id="usersPagination" class="pagination"></div>
+                    </div>
+                </div>
+                
+                <!-- Logs Tab -->
+                <div id="logsTab" class="tab-content">
+                    <div class="card">
+                        <div class="filter-bar">
+                            <select id="logType" class="form-control" onchange="loadLogs()">
+                                <option value="all">All Logs</option>
+                                <option value="auth">Authentication</option>
+                                <option value="calculation">Calculations</option>
+                                <option value="admin">Admin Actions</option>
+                            </select>
+                            <input type="date" id="logDate" class="form-control" onchange="loadLogs()">
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead><tr><th>Time</th><th>User</th><th>Action</th><th>IP Address</th><th>Details</th></tr></thead>
+                                <tbody id="logsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Settings Tab -->
+                <div id="settingsTab" class="tab-content">
+                    <div class="card">
+                        <h3>System Settings</h3>
+                        <form id="systemSettingsForm">
+                            <div class="form-group">
+                                <label class="form-label">Site Name</label>
+                                <input type="text" id="siteName" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Maintenance Mode</label>
+                                <select id="maintenanceMode" class="form-control">
+                                    <option value="false">Disabled</option>
+                                    <option value="true">Enabled</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Allow Registration</label>
+                                <select id="allowRegistration" class="form-control">
+                                    <option value="true">Enabled</option>
+                                    <option value="false">Disabled</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Max History Items Per User</label>
+                                <input type="number" id="maxHistoryItems" class="form-control">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Settings</button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Analytics Tab -->
+                <div id="analyticsTab" class="tab-content">
+                    <div class="grid">
+                        <div class="card">
+                            <h3>Daily Active Users</h3>
+                            <canvas id="dailyActiveChart" height="300"></canvas>
+                        </div>
+                        <div class="card">
+                            <h3>Popular Tools</h3>
+                            <canvas id="popularToolsChart" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        let currentUsersPage = 1;
+        
+        async function loadAdminStats() {
+            const token = localStorage.getItem('subnetify-token');
+            try {
+                const response = await fetch('/api/admin/stats', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('totalUsers').textContent = data.stats.totalUsers;
+                    document.getElementById('activeUsers').textContent = data.stats.activeUsers;
+                    document.getElementById('totalCalculations').textContent = data.stats.totalCalculations;
+                    document.getElementById('serverUptime').textContent = data.stats.uptime;
+                    
+                    renderUserGrowthChart(data.userGrowth);
+                    renderToolUsageChart(data.toolUsage);
+                }
+            } catch (error) {
+                console.error('Failed to load admin stats:', error);
+            }
+        }
+        
+        async function loadUsers() {
+            const token = localStorage.getItem('subnetify-token');
+            const search = document.getElementById('userSearch')?.value || '';
+            
+            try {
+                const response = await fetch(`/api/admin/users?page=${currentUsersPage}&search=${encodeURIComponent(search)}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    displayUsers(data.users);
+                    updateUsersPagination(data.pagination);
+                }
+            } catch (error) {
+                console.error('Failed to load users:', error);
+            }
+        }
+        
+        function displayUsers(users) {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.id}</td>
+                    <td>${user.username}</td>
+                    <td>${user.email}</td>
+                    <td>
+                        <select onchange="updateUserRole(${user.id}, this.value)" class="role-select">
+                            <option value="user" ${user.role === 'user' ? 'selected' : ''}>User</option>
+                            <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Admin</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button class="status-badge ${user.is_active ? 'active' : 'inactive'}" onclick="toggleUserStatus(${user.id})">
+                            ${user.is_active ? 'Active' : 'Disabled'}
+                        </button>
+                    </td>
+                    <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                    <td>
+                        <button class="icon-btn" onclick="deleteUser(${user.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        async function loadLogs() {
+            const token = localStorage.getItem('subnetify-token');
+            const type = document.getElementById('logType')?.value || 'all';
+            const date = document.getElementById('logDate')?.value || '';
+            
+            try {
+                const response = await fetch(`/api/admin/logs?type=${type}&date=${date}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    displayLogs(data.logs);
+                }
+            } catch (error) {
+                console.error('Failed to load logs:', error);
+            }
+        }
+        
+        function displayLogs(logs) {
+            const tbody = document.getElementById('logsTableBody');
+            tbody.innerHTML = logs.map(log => `
+                <tr>
+                    <td>${new Date(log.created_at).toLocaleString()}</td>
+                    <td>${log.username || 'System'}</td>
+                    <td>${log.action}</td>
+                    <td>${log.ip_address || '-'}</td>
+                    <td>${JSON.stringify(log.details) || '-'}</td>
+                </tr>
+            `).join('');
+        }
+        
+        async function loadSystemSettings() {
+            const token = localStorage.getItem('subnetify-token');
+            try {
+                const response = await fetch('/api/admin/settings', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('siteName').value = data.settings.site_name;
+                    document.getElementById('maintenanceMode').value = data.settings.maintenance_mode;
+                    document.getElementById('allowRegistration').value = data.settings.allow_registration;
+                    document.getElementById('maxHistoryItems').value = data.settings.max_history_items;
+                }
+            } catch (error) {
+                console.error('Failed to load settings:', error);
+            }
+        }
+        
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById(`${tabName}Tab`).classList.add('active');
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            if (tabName === 'users') loadUsers();
+            if (tabName === 'logs') loadLogs();
+            if (tabName === 'analytics') loadAnalytics();
+        }
+        
+        function renderUserGrowthChart(data) {
+            const ctx = document.getElementById('userGrowthChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'New Users',
+                        data: data.values,
+                        borderColor: '#00d4ff',
+                        backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+        
+        function renderToolUsageChart(data) {
+            const ctx = document.getElementById('toolUsageChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        data: data.values,
+                        backgroundColor: ['#00d4ff', '#7c4dff', '#00c853', '#ff9800', '#f44336']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+        
+        // Initialize admin panel
+        loadAdminStats();
+        loadUsers();
+        loadSystemSettings();
+        
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            loadAdminStats();
+            if (document.getElementById('usersTab').classList.contains('active')) loadUsers();
+            if (document.getElementById('logsTab').classList.contains('active')) loadLogs();
+        }, 30000);
+    </script>
+    <script src="../js/main.js"></script>
+    <!-- Mobile Bottom Navigation Bar -->
+<div class="mobile-bottom-nav">
+    <a href="/dashboard" class="mobile-nav-item">
+        <i class="fas fa-tachometer-alt"></i>
+        <span>Home</span>
+    </a>
+    <a href="/subnet-calculator" class="mobile-nav-item">
+        <i class="fas fa-network-wired"></i>
+        <span>Subnet</span>
+    </a>
+    <a href="/converter" class="mobile-nav-item">
+        <i class="fas fa-exchange-alt"></i>
+        <span>Convert</span>
+    </a>
+    <a href="/calculator" class="mobile-nav-item">
+        <i class="fas fa-calculator"></i>
+        <span>Calc</span>
+    </a>
+    <a href="/tools" class="mobile-nav-item">
+        <i class="fas fa-tools"></i>
+        <span>Tools</span>
+    </a>
+    <a href="/profile" class="mobile-nav-item">
+        <i class="fas fa-user"></i>
+        <span>Profile</span>
+    </a>
+</div>
+</body>
+</html>
