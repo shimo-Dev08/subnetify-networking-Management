@@ -1,0 +1,85 @@
+{
+  "name": "subnetify",
+  "version": "2.0.0",
+  "description": "Advanced Networking & Cybersecurity Toolkit Platform - Subnet calculator, number converter, programmer calculator, and network diagnostic tools",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node backend/server.js",
+    "init-db": "node backend/database/init.js",
+    "seed": "node backend/database/seed.js",
+    "test": "jest",
+    "build": "npm run build:css",
+    "build:css": "cleancss -o frontend/css/style.min.css frontend/css/style.css",
+    "lint": "eslint backend/ frontend/js/",
+    "format": "prettier --write \"**/*.{js,json,css,html}\"",
+    "setup": "npm install && npm run init-db",
+    "dev:watch": "nodemon --watch backend --watch frontend backend/server.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.2",
+    "bcryptjs": "^2.4.3",
+    "chart.js": "^4.4.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.5",
+    "express-session": "^1.19.0",
+    "express-validator": "^7.0.1",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.6.5",
+    "nodemailer": "^6.9.7",
+    "passport": "^0.7.0",
+    "passport-github2": "^0.1.12",
+    "passport-google-oauth20": "^2.0.0",
+    "socket.io": "^4.5.4",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "clean-css-cli": "^5.6.3",
+    "eslint": "^8.55.0",
+    "jest": "^29.7.0",
+    "nodemon": "^3.0.2",
+    "prettier": "^3.1.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "keywords": [
+    "subnet-calculator",
+    "networking-tools",
+    "cybersecurity",
+    "programmer-calculator",
+    "number-converter",
+    "ip-calculator",
+    "network-diagnostics",
+    "dns-lookup",
+    "port-scanner",
+    "developer-tools",
+    "network-administration",
+    "subnetting",
+    "ipv4",
+    "ipv6",
+    "vlsm",
+    "cidr"
+  ],
+  "author": {
+    "name": "Subnetify Team",
+    "email": "team@subnetify.com",
+    "url": "https://subnetify.com"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/subnetify/subnetify.git"
+  },
+  "bugs": {
+    "url": "https://github.com/subnetify/subnetify/issues"
+  },
+  "homepage": "https://subnetify.com",
+  "private": false,
+  "type": "commonjs"
+}

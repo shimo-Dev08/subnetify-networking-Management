@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500">
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0066ff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#00d4ff;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="textGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e0e0ff;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background Circle -->
+  <circle cx="250" cy="250" r="240" fill="url(#bgGradient)"/>
+  
+  <!-- Inner Circle -->
+  <circle cx="250" cy="250" r="200" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="4"/>
+  
+  <!-- Network Nodes -->
+  <circle cx="250" cy="120" r="12" fill="white" opacity="0.9"/>
+  <circle cx="160" cy="200" r="10" fill="white" opacity="0.9"/>
+  <circle cx="340" cy="200" r="10" fill="white" opacity="0.9"/>
+  <circle cx="130" cy="330" r="9" fill="white" opacity="0.9"/>
+  <circle cx="370" cy="330" r="9" fill="white" opacity="0.9"/>
+  <circle cx="200" cy="400" r="10" fill="white" opacity="0.9"/>
+  <circle cx="300" cy="400" r="10" fill="white" opacity="0.9"/>
+  <circle cx="250" cy="480" r="11" fill="white" opacity="0.9"/>
+  
+  <!-- Network Lines -->
+  <line x1="250" y1="120" x2="160" y2="200" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+  <line x1="250" y1="120" x2="340" y2="200" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+  <line x1="160" y1="200" x2="130" y2="330" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+  <line x1="340" y1="200" x2="370" y2="330" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+  <line x1="160" y1="200" x2="200" y2="400" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+  <line x1="340" y1="200" x2="300" y2="400" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+  <line x1="130" y1="330" x2="200" y2="400" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+  <line x1="370" y1="330" x2="300" y2="400" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+  <line x1="200" y1="400" x2="250" y2="480" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+  <line x1="300" y1="400" x2="250" y2="480" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+  
+  <!-- "S" Letter in Center -->
+  <text x="250" y="295" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="140" font-weight="bold" fill="url(#textGradient)">S</text>
+  
+  <!-- Small decorative dots on lines -->
+  <circle cx="205" cy="160" r="4" fill="white" opacity="0.5"/>
+  <circle cx="295" cy="160" r="4" fill="white" opacity="0.5"/>
+  <circle cx="145" cy="265" r="3" fill="white" opacity="0.5"/>
+  <circle cx="355" cy="265" r="3" fill="white" opacity="0.5"/>
+  <circle cx="180" cy="365" r="3" fill="white" opacity="0.5"/>
+  <circle cx="320" cy="365" r="3" fill="white" opacity="0.5"/>
+  <circle cx="225" cy="440" r="3" fill="white" opacity="0.5"/>
+  <circle cx="275" cy="440" r="3" fill="white" opacity="0.5"/>
+  
+  <!-- Ring animation dots -->
+  <circle cx="250" cy="50" r="5" fill="white" opacity="0.6"/>
+  <circle cx="250" cy="450" r="5" fill="white" opacity="0.6"/>
+  <circle cx="50" cy="250" r="5" fill="white" opacity="0.6"/>
+  <circle cx="450" cy="250" r="5" fill="white" opacity="0.6"/>
+  
+  <!-- Subtitle -->
+  <text x="250" y="400" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="rgba(255,255,255,0.7)" letter-spacing="4">NETWORKING TOOLKIT</text>
+</svg>
